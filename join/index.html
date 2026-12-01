@@ -854,6 +854,21 @@ function buildMessage(data) {
   return answers.join('\n\n');
 }
 
+function buildPayload(data) {
+  const answers = [...form.querySelectorAll('.question')].map((question, index) => {
+    const key = question.dataset.name;
+    const item = { n: index + 1, key, question: question.querySelector('legend span').textContent.trim(), values: data.getAll(key) };
+    const detail = question.querySelector('.followup:not([hidden]) input');
+    if (detail) {
+      const label = question.querySelector('.followup label');
+      const visibleLabel = label.querySelector('span:not([hidden])') || label;
+      item.followup = { key: detail.name, label: visibleLabel.textContent.trim(), value: data.get(detail.name) };
+    }
+    return item;
+  });
+  return JSON.stringify({ form: 'benefits-enrollment', version: 1, submittedAt: new Date().toISOString(), answers });
+}
+
 back.addEventListener('click', () => { if (!sending && current > 0) showGroup(current - 1); });
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -867,7 +882,9 @@ form.addEventListener('submit', async event => {
   send.disabled = back.disabled = true;
   try {
     if (FORM_ENDPOINT) {
+      const payload = buildPayload(data);
       data.append('message', buildMessage(data));
+      data.append('payload', payload);
       await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', body: data });
     } else {
       const url = whatsapp + '?text=' + encodeURIComponent(buildMessage(data));
