@@ -417,7 +417,6 @@ footer .wrap{max-width:1100px;margin:auto}
 .whatsapp-track.is-pinned .beat {min-height:100svh}
 .print-strip {scroll-behavior:auto;min-width:0}
 .print-strip:focus-visible {outline:3px solid var(--deep);outline-offset:2px}
-@media(prefers-reduced-motion:reduce) {.print-strip [data-repeat]{display:none}}
 @media(max-width:380px) {.course-facts li{font-size:clamp(1.12rem,5.5vw,1.4rem)}}
 @media(min-height:1100px) {
   /* A preview can size its iframe to the document itself. Keep normal-flow cards finite. */
@@ -432,6 +431,46 @@ footer .wrap{max-width:1100px;margin:auto}
 .price-track .ticket dl>div {padding-block:clamp(12px,2.1svh,24px)}
 @media(max-width:600px) {
   .course-facts li {font-size:clamp(1.08rem,5.05vw,1.55rem)}
+}
+
+.page-progress {display:none}
+@media screen and (max-width:739px) {
+  .page-progress:not([hidden]) {
+    appearance:none; -webkit-appearance:none; direction:rtl;
+    position:fixed; inset:0 0 auto; z-index:30; display:block;
+    width:100%; height:5px; margin:0; border:0; border-bottom:1px solid var(--paper);
+    background:var(--ink); color:var(--sun); pointer-events:none;
+  }
+  .page-progress::-webkit-progress-bar {background:var(--ink)}
+  .page-progress::-webkit-progress-value {background:var(--sun)}
+  .page-progress::-moz-progress-bar {background:var(--sun)}
+
+  /* Stable scroll distances, with paint reaching the live viewport edge. */
+  main {--panel-height:100vh; --travel-factor:.52}
+  @supports (height:100dvh) {main {--panel-height:100dvh}}
+  main.measuring-scenes {--panel-height:100svh}
+  .scene.is-pinned {height:calc(100svh + var(--travel) * var(--travel-factor))}
+  .scene.chains:has(.case-copy) {--travel-factor:.67}
+  .scene.is-pinned > .scene-stage,
+  .scene.is-pinned > .scene-stage > .frame,
+  .hold-track.holds > section,
+  .cover, #price, #pre-signup,
+  .scene:not(.is-pinned) .beat, #chains-question {min-height:var(--panel-height)}
+  .stacked .layer-folder + .layer-folder {margin-top:18svh}
+  .layer-stack.stacked {padding-bottom:8svh}
+
+  main {--story-size:clamp(2.3rem,10.5vw,3.5rem)}
+  .course-facts li, #how-1b h2, .platform-scene .beat h2,
+  .platform-scene .beat p, .whatsapp-copy h2,
+  .agent-scene .beat.support h2, .video-screen.beat h2 {font-size:var(--story-size)}
+  .course-facts {gap:.9em}
+  .course-facts li {line-height:1.12}
+  .course-facts svg {width:1.1em;height:1.1em;padding:.15em}
+  #how-1b .discount {font-size:.95em}
+  .discount .face {width:1em;height:1em}
+  .whatsapp-track .whatsapp-spread {grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5vw}
+  .platform-phone {max-height:44svh}
+  .example p,.case-copy p {font-size:clamp(1.8rem,8vw,2.7rem)}
 }
 </style><noscript><style>.form-actions,.meter,#form-progress{display:none}.form-step+.form-step{margin-top:3rem}</style></noscript></head><body>
 <svg aria-hidden="true" class="library" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -484,6 +523,7 @@ footer .wrap{max-width:1100px;margin:auto}
 <symbol id="sample-workflow" viewBox="0 0 320 200"><g stroke-linecap="round" stroke-linejoin="round"><path d="M69 78c67 0 4 66 81 66 67 0 21-83 91-83" fill="none" stroke="#1d2432" stroke-width="9"></path><path d="M69 78c67 0 4 66 81 66 67 0 21-83 91-83" fill="none" stroke="#ffd24a" stroke-width="5"></path><circle cx="67" cy="77" fill="#1d2432" r="31.0" stroke="#1d2432" stroke-width="3"></circle><circle cx="65" cy="74" fill="#ff8781" r="31.0" stroke="#1d2432" stroke-width="3"></circle><use height="38.44" href="#icon-mail" width="38.44" x="45.78" y="54.78"></use><circle cx="152" cy="142" fill="#1d2432" r="29.0" stroke="#1d2432" stroke-width="3"></circle><circle cx="150" cy="139" fill="#d7c2f6" r="29.0" stroke="#1d2432" stroke-width="3"></circle><use height="35.96" href="#icon-stack" width="35.96" x="132.02" y="121.02"></use><circle cx="248" cy="61" fill="#1d2432" r="34.0" stroke="#1d2432" stroke-width="3"></circle><circle cx="246" cy="58" fill="#b7ead2" r="34.0" stroke="#1d2432" stroke-width="3"></circle><use height="42.16" href="#icon-check" width="42.16" x="224.92000000000002" y="36.92"></use></g></symbol>
 <symbol id="sample-handoff" viewBox="0 0 320 200"><g stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-7 160 100)"><rect fill="#1d2432" height="86" rx="4" stroke="#1d2432" stroke-width="3" width="117" x="36" y="57"></rect><rect fill="#b7ead2" height="86" rx="4" stroke="#1d2432" stroke-width="3" width="117" x="32" y="52"></rect><use height="63" href="#icon-screen" width="63" x="58" y="61"></use></g><g transform="rotate(5 160 100)"><rect fill="#1d2432" height="89" rx="4" stroke="#1d2432" stroke-width="3" width="113" x="175" y="55"></rect><rect fill="#d7c2f6" height="89" rx="4" stroke="#1d2432" stroke-width="3" width="113" x="171" y="50"></rect><use height="59" href="#icon-book" width="59" x="201" y="64"></use></g><path d="M145 38q22-17 51-8l-3-11 22 19-29 5 7-9q-23-7-44 10Z" fill="#ffd24a" stroke="#1d2432" stroke-width="3"></path><g transform="rotate(6 160 100)"><rect fill="#1d2432" height="66" rx="4" stroke="#1d2432" stroke-width="3" width="62" x="131" y="109"></rect><rect fill="#fffdf5" height="66" rx="4" stroke="#1d2432" stroke-width="3" width="62" x="127" y="104"></rect><path d="M139 122h35m-35 10h26m-26 10h30" fill="none" stroke="#1d2432" stroke-width="3"></path></g></g></symbol></defs></svg>
 <a class="skip" href="#main">דילוג לתוכן</a>
+<progress class="page-progress" max="1" value="0" aria-label="התקדמות הגלילה בעמוד" hidden></progress>
 <main id="main">
 <section class="cover" id="hero"><header class="mast"><div class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 32"><use height="32" href="#logo-b" width="24"></use></svg><bdi>Benefits</bdi></div><span>קורס AI בזום</span></header>
 <div class="cover-grid"><div class="cover-copy"><h1>אתם כבר עובדים עם <bdi>AI</bdi>, <em>אבל...</em></h1><p>הכל מפוזר לכם, אתם רבים איתו על תוצרים, לא יודעים באיזה כלי להשתמש ותשובה טובה ממנו זה עדיין עניין של מזל?</p></div><div aria-label="בנג׳מין מציג את הצעת המחיר להזמנה של 12 חולצות" class="hero-art" role="img">
@@ -615,7 +655,7 @@ footer .wrap{max-width:1100px;margin:auto}
 
 
 
-<section class="frame beat ink-tone giant" id="how-title"><div class="beat-inside"><h2>אז איך זה <em>עובד?</em></h2></div></section><section class="frame beat cream" id="how-facts"><div class="beat-inside"><ul class="course-facts"><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-screen"/></svg><span>5 מפגשים בזום</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-clock"/></svg><span>3 שעות כל מפגש</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-book"/></svg><span>שיעורי בית (חובה!) בין מפגשים</span></li></ul></div></section><section class="frame beat cream" id="how-1a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-meeting" x="9" y="0" width="135" height="96"/></svg><h2>הקורס הוא פרטי, כדי שתקבלו את כל תשומת הלב במהלך המפגש.</h2></div></section><section class="frame beat cream" id="how-1b"><div class="beat-inside"><h2><span>אפשר להגיע גם בזוגות או בשלשות</span><span class="discount">(ואפילו יש הנחה )</span><span>אבל לא יותר מחמישה משתתפים</span></h2></div></section><section class="frame beat blush" id="how-2a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-writing" x="9" y="0" width="135" height="96"/></svg><h2>ממלאים את השאלון כאן למטה, אני חוזר אליכם - וזהו!</h2></div></section><section class="frame beat blush" id="how-2b"><div class="beat-inside"><svg aria-hidden="true" class="story-icon" viewBox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M16 38c1-15 11-28 32-33 2 18-6 33-22 39Z" fill="#d7c2f6"></path><path d="m16 28-9 6-2 10 12-6m17 0-3 13-9 4 1-12" fill="#ff998d"></path><path d="m13 43-6 7m11-4-3 8" fill="none"></path><g transform="translate(33 23)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg><h2>עוד רגע ולא תאמינו לדברים שאתם בונים.</h2></div></section><section class="frame beat cream" id="how-3a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-calendar" x="9" y="0" width="135" height="96"/></svg><h2>בשאלון בוחרים ימים ושעות שמתאימים לכם ומוודאים שיש לכם כל מה שצריך.</h2></div></section><section class="frame beat cream" id="how-3b"><div class="beat-inside"><svg aria-hidden="true" class="story-icon" viewBox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M8 25c0-12 13-18 28-15s21 13 16 25-17 13-31 11L8 51l3-14Z" fill="#b7ead2"></path><g transform="translate(30 26)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg><h2>וכותבים לי כל בעיה, בקשה או חשש שעולה.</h2></div></section></div></div>
+<section class="frame beat ink-tone giant" id="how-title"><div class="beat-inside"><h2>אז איך זה <em>עובד?</em></h2></div></section><section class="frame beat cream" id="how-facts"><div class="beat-inside"><ul class="course-facts"><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-screen"/></svg><span>5 מפגשים בזום</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-clock"/></svg><span>3 שעות כל מפגש</span></li><li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-book"/></svg><span>שיעורי בית (חובה!) בין מפגשים</span></li></ul></div></section><section class="frame beat cream" id="how-1a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-meeting" x="9" y="0" width="135" height="96"/></svg><h2>הקורס הוא פרטי, כדי שתקבלו את כל תשומת הלב במהלך המפגש.</h2></div></section><section class="frame beat cream" id="how-1b"><div class="beat-inside"><h2><span>אפשר להגיע גם בזוגות או בשלשות</span><span class="discount">(ואפילו יש הנחה&nbsp;<svg aria-hidden="true" class="face" viewBox="0 0 64 60"><g fill="#1d2432" stroke="#1d2432" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M57 29c0 16-10 26-25 26S7 45 7 31 18 6 32 6s25 8 25 23Z" fill="#1d2432"></path><path d="M55 26c2 14-9 26-24 26S5 42 5 28 15 4 30 4s24 8 25 22Z" fill="#ffd24a"></path><path d="m10 20 19 1-2 10q-9 5-14-2zm24 1 18-2-3 11q-9 5-13-1z"></path><path d="M26 24q4-4 10 0" fill="none"></path><path d="m17 23 5 1m17-1 5-1" stroke="#fef9e8" stroke-width="2"></path><path d="M23 38q8 6 17-3" fill="none"></path><path d="m54 8 3-5m2 11 4-1"></path></g></svg>)</span><span>אבל לא יותר מחמישה משתתפים</span></h2></div></section><section class="frame beat blush" id="how-2a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-writing" x="9" y="0" width="135" height="96"/></svg><h2>ממלאים את השאלון כאן למטה, אני חוזר אליכם - וזהו!</h2></div></section><section class="frame beat blush" id="how-2b"><div class="beat-inside"><svg aria-hidden="true" class="story-icon" viewBox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M16 38c1-15 11-28 32-33 2 18-6 33-22 39Z" fill="#d7c2f6"></path><path d="m16 28-9 6-2 10 12-6m17 0-3 13-9 4 1-12" fill="#ff998d"></path><path d="m13 43-6 7m11-4-3 8" fill="none"></path><g transform="translate(33 23)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg><h2>עוד רגע ולא תאמינו לדברים שאתם בונים.</h2></div></section><section class="frame beat cream" id="how-3a"><div class="beat-inside"><svg aria-hidden="true" focusable="false" class="beat-print" viewBox="0 0 152 100"><use href="#art-calendar" x="9" y="0" width="135" height="96"/></svg><h2>בשאלון בוחרים ימים ושעות שמתאימים לכם ומוודאים שיש לכם כל מה שצריך.</h2></div></section><section class="frame beat cream" id="how-3b"><div class="beat-inside"><svg aria-hidden="true" class="story-icon" viewBox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M8 25c0-12 13-18 28-15s21 13 16 25-17 13-31 11L8 51l3-14Z" fill="#b7ead2"></path><g transform="translate(30 26)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg><h2>וכותבים לי כל בעיה, בקשה או חשש שעולה.</h2></div></section></div></div>
 <div class="hold-track price-track" style="--rest:80svh"><section class="price-screen" id="price"><div class="ticket"><h2>המחיר</h2><dl>
 <div><dt>לקורס פרטי</dt><dd><bdi dir="ltr">5,000 ₪</bdi><small></small></dd></div>
 <div><dt>הגעתם שניים יחד (או יותר)</dt><dd><bdi dir="ltr">4,500 ₪</bdi><small>למשתתף</small></dd></div>
@@ -914,6 +954,10 @@ showGroup(0, false);
 </script>
 <script>
 (() => {
+  const main = document.querySelector('main');
+  const phone = matchMedia('(max-width:739px)');
+  const progress = document.querySelector('.page-progress');
+  progress.hidden = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = n => { const t = clamp(n); return t * t * (3 - 2 * t); };
@@ -954,10 +998,11 @@ showGroup(0, false);
 
   function paintChain(scene, p) {
     const {stage, heading, figures, rail, marks, labels} = scene;
-    // Give the opening shirt order an extra 1.5 units at full contrast.
+    // Keep the longer shirt order legible through the shorter phone sequence.
     const hasBrief = figures.length > marks.length;
-    const time = p * (figures.length + 1 + (hasBrief ? 1.5 : 0));
-    const units = hasBrief && time > 1.15 ? Math.max(1.15,time - 1.5) : time;
+    const briefRest = hasBrief ? (phone.matches ? 3 : 1.5) : 0;
+    const time = p * (figures.length + 1 + briefRest);
+    const units = hasBrief && time > 1.15 ? Math.max(1.15,time - briefRest) : time;
     const dock = ease((units - .09) / .88);
     const travel = scene.titleTravel;
     heading.style.transform = 'translateY(' + ((1 - dock) * travel) + 'px) scale(' + (1 - dock * .25) + ')';
@@ -1002,10 +1047,14 @@ showGroup(0, false);
   }
   function paint() {
     queued = false;
+    if (phone.matches) {
+      const root = document.scrollingElement;
+      progress.value = clamp(root.scrollTop / Math.max(1,root.scrollHeight - window.innerHeight));
+    }
     const visible = scenes.filter(scene => scene.pinned).map(scene => [scene,scene.track.getBoundingClientRect()])
       .filter(([,box]) => box.bottom >= 0 && box.top <= innerHeight);
     for (const [scene,box] of visible) {
-      const height = scene.height;
+      const height = scene.stage.offsetHeight;
       const p = clamp(-box.top / Math.max(1,box.height - height));
       if (scene.chain) paintChain(scene,p);
       else if (scene.turn) {
@@ -1045,6 +1094,7 @@ showGroup(0, false);
     const height = viewport.clientHeight;
     const allowed = window.self === window.top && !reduced.matches
       && CSS.supports('height','100svh') && CSS.supports('position','sticky') && height >= 480;
+    main.classList.add('measuring-scenes');
     for (const scene of scenes) scene.track.classList.toggle('is-pinned',allowed);
     for (const track of holds) track.classList.toggle('holds',allowed);
     const fits = scenes.map(scene => allowed && scene.stage.offsetHeight <= height + 2);
@@ -1064,6 +1114,7 @@ showGroup(0, false);
         scene.track.style.removeProperty('--scatter');
       }
     });
+    main.classList.remove('measuring-scenes');
     const inset = Math.max(24, Math.min(height * .08, 86));
     stack.classList.toggle('stacked',allowed && [...stack.children].every(el => el.offsetHeight + inset + 12 <= height));
     if (!allowed) coverGrid.style.removeProperty('opacity');
@@ -1071,6 +1122,7 @@ showGroup(0, false);
   }
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('pageshow',fit);
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(viewport);
   else addEventListener('resize',fit);
   reduced.addEventListener('change',fit);
@@ -1083,15 +1135,8 @@ showGroup(0, false);
 
   for (const folder of stack.children) {
     const strip = folder.querySelector('.print-strip');
-    const originals = [...strip.children];
-    for (const card of originals) {
-      const repeat = card.cloneNode(true);
-      repeat.dataset.repeat = '';
-      repeat.setAttribute('aria-hidden','true');
-      strip.append(repeat);
-    }
-    const repeat = strip.children[originals.length];
     let span = 0;
+    let direction = 1;
     let visible = false;
     let touching = false;
     let hovering = false;
@@ -1101,15 +1146,21 @@ showGroup(0, false);
     let previous = 0;
     let resumeAt = 0;
     function measure() {
-      span = Math.abs(repeat.offsetLeft - originals[0].offsetLeft);
+      span = Math.max(0,strip.scrollWidth - strip.clientWidth);
     }
     function run(now) {
       frame = 0;
       if (now >= resumeAt && span > 0) {
-        if (!previous) position = Math.abs(strip.scrollLeft) % span;
-        position = (position + Math.min(50, previous ? now - previous : 0) * .021) % span;
+        if (!previous) position = Math.min(span,Math.abs(strip.scrollLeft));
+        const distance = previous ? Math.min(50,now - previous) * .021 : 0;
+        position = Math.max(0,Math.min(span,position + direction * distance));
         strip.scrollLeft = -position;
         previous = now;
+        if ((direction > 0 && position >= span) || (direction < 0 && position <= 0)) {
+          direction *= -1;
+          resumeAt = now + 900;
+          previous = 0;
+        }
       }
       frame = requestAnimationFrame(run);
     }
