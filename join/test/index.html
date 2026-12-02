@@ -375,8 +375,7 @@ footer .wrap{max-width:1100px;margin:auto}
 .chains.is-pinned .example .finished-art {opacity:var(--ink-alpha,1);animation:none}
 @media(max-width:739px) and (max-height:700px) {
   .cover-grid {padding-block:16px;gap:10px}
-  .cover-copy h1 {font-size:clamp(2.65rem,11vw,3.6rem)}
-  .cover-copy p {font-size:clamp(1.35rem,5.7vw,1.65rem);margin-top:.45em}
+  .cover-copy p {margin-top:.45em}
   .cover .hero-art {width:min(65%,25svh)}
   .mast,.cover-foot {padding-block:10px}
 }
@@ -471,6 +470,8 @@ footer .wrap{max-width:1100px;margin:auto}
   .whatsapp-track .whatsapp-spread {grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5vw}
   .platform-phone {max-height:44svh}
   .example p,.case-copy p {font-size:clamp(1.8rem,8vw,2.7rem)}
+  .chains.is-pinned .sequence.compact-brief {padding-block:2svh;row-gap:1.5svh}
+  .is-pinned .compact-brief .case-copy .art-board svg {max-height:max(7rem,var(--brief-art-limit,32svh))}
 }
 </style><noscript><style>.form-actions,.meter,#form-progress{display:none}.form-step+.form-step{margin-top:3rem}</style></noscript></head><body>
 <svg aria-hidden="true" class="library" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1090,6 +1091,20 @@ showGroup(0, false);
   viewport.setAttribute('aria-hidden','true');
   viewport.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100svh;visibility:hidden;pointer-events:none';
   document.body.append(viewport);
+  const briefFrame = document.querySelector('#chain-1');
+  const briefArt = briefFrame.querySelector('.case-copy .art-board svg');
+  function fitBrief(height, allowed) {
+    briefFrame.classList.remove('compact-brief');
+    briefFrame.style.removeProperty('--brief-art-limit');
+    if (!allowed || !phone.matches || briefFrame.offsetHeight <= height + 2) return;
+
+    // Keep the type and rail at full size. Spend vertical whitespace first.
+    briefFrame.classList.add('compact-brief');
+    const overflow = briefFrame.offsetHeight - height;
+    if (overflow > 0) {
+      briefFrame.style.setProperty('--brief-art-limit', (briefArt.getBoundingClientRect().height - overflow - 1) + 'px');
+    }
+  }
   function fit() {
     const height = viewport.clientHeight;
     const allowed = window.self === window.top && !reduced.matches
@@ -1097,6 +1112,7 @@ showGroup(0, false);
     main.classList.add('measuring-scenes');
     for (const scene of scenes) scene.track.classList.toggle('is-pinned',allowed);
     for (const track of holds) track.classList.toggle('holds',allowed);
+    fitBrief(height, allowed);
     const fits = scenes.map(scene => allowed && scene.stage.offsetHeight <= height + 2);
     const holdFits = holds.map(track => allowed && track.firstElementChild.offsetHeight <= height + 2);
     holds.forEach((track,i) => track.classList.toggle('holds',holdFits[i]));
