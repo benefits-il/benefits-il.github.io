@@ -473,6 +473,16 @@ footer .wrap{max-width:1100px;margin:auto}
   .chains.is-pinned .sequence.compact-brief {padding-block:2svh;row-gap:1.5svh}
   .is-pinned .compact-brief .case-copy .art-board svg {max-height:max(7rem,var(--brief-art-limit,32svh))}
 }
+@media screen {
+  .beat-inside > .beat-print {
+    width:min(66%, 40svh, 380px);
+    height:auto;
+    margin-bottom:clamp(18px, 4svh, 50px);
+  }
+  .beat-inside > :is(.story-icon, .face) {
+    width:min(52%, 23svh, 215px);
+  }
+}
 </style><noscript><style>.form-actions,.meter,#form-progress{display:none}.form-step+.form-step{margin-top:3rem}</style></noscript></head><body>
 <svg aria-hidden="true" class="library" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="logo-b" viewBox="824 453 2250 2991">
@@ -1105,6 +1115,34 @@ showGroup(0, false);
       briefFrame.style.setProperty('--brief-art-limit', (briefArt.getBoundingClientRect().height - overflow - 1) + 'px');
     }
   }
+  // On short phones a wrapped caption can leave less room for its illustration.
+  const fitImages = document.querySelectorAll('.chains .art-board svg, .platform-scene img');
+  function fitPhonePanels(height) {
+    for (const panel of document.querySelectorAll('.chains .sequence, .platform-scene .beat')) {
+      if (panel.offsetHeight <= height) continue;
+      const style = getComputedStyle(panel);
+      const available = height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const run = panel.querySelector('.example-run');
+      if (run) {
+        const room = available - panel.querySelector('.chain-heading').offsetHeight
+          - panel.querySelector('.rail').offsetHeight - 2 * parseFloat(style.rowGap);
+        for (const example of run.children) {
+          const extra = example.offsetHeight - room;
+          if (extra > 0) {
+            const svg = example.querySelector('.art-board svg');
+            svg.style.maxHeight = Math.max(1, svg.clientHeight - extra - 1) + 'px';
+          }
+        }
+      } else {
+        const inside = panel.querySelector('.beat-inside');
+        const extra = inside.offsetHeight - available;
+        if (extra > 0) {
+          const img = inside.querySelector('img');
+          img.style.maxHeight = Math.max(1, img.clientHeight - extra - 1) + 'px';
+        }
+      }
+    }
+  }
   function fit() {
     const height = viewport.clientHeight;
     const allowed = window.self === window.top && !reduced.matches
@@ -1112,7 +1150,9 @@ showGroup(0, false);
     main.classList.add('measuring-scenes');
     for (const scene of scenes) scene.track.classList.toggle('is-pinned',allowed);
     for (const track of holds) track.classList.toggle('holds',allowed);
+    for (const image of fitImages) image.style.removeProperty('max-height');
     fitBrief(height, allowed);
+    if (allowed && phone.matches) fitPhonePanels(height);
     const fits = scenes.map(scene => allowed && scene.stage.offsetHeight <= height + 2);
     const holdFits = holds.map(track => allowed && track.firstElementChild.offsetHeight <= height + 2);
     holds.forEach((track,i) => track.classList.toggle('holds',holdFits[i]));
