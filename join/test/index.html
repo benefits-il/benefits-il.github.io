@@ -553,7 +553,7 @@ footer .wrap{max-width:1100px;margin:auto}
 .opening h1,.opening h2 {max-width:none}
 .opening .demo-bridge p {margin-top:1em}
 .opening .demo-focus p {color:var(--paper)}
-.opening .demo-chapter:first-child {--stock:#86D936}
+.opening .demo-chapter:first-child {--stock:#A4DD56}
 .opening .demo-cover {color:var(--cream)}
 .opening h1,.opening h2,.demo-utterance,.demo-caption,.demo-brand,.demo-course {font-family:var(--display)}
 .opening .demo-utterance {color:var(--ink)}
@@ -702,8 +702,87 @@ html:not(.motion) .orbit-icons {display:none}
  .workbook .prose,.workbook .mount,.workbook .seal {transform:none}
 }
 @media print {.workbook .hold,.workbook .light-table,.workbook .pinned,.workbook .turn-page {position:static!important;height:auto!important;min-height:0!important;clip-path:none!important}.workbook .light-table .prose {opacity:1!important}.orbit-icons {display:none}}
+.motion .demo-hero-grid {
+  min-height:0;
+  grid-template-rows:auto auto;
+  align-content:center;
+  row-gap:clamp(16px,3svh,32px);
+}
+.demo-next {display:none}
+.motion .demo-next {
+  display:grid;
+  grid-column:1/-1;
+  justify-self:center;
+  width:64px;
+  height:60px;
+  border:0;
+  border-radius:12px;
+  color:var(--sun);
+  transition:opacity 140ms ease-out;
+}
+.demo-next svg {width:52px;height:52px;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.demo-next[inert] {opacity:0;pointer-events:none}
+.motion .demo-next:focus-visible {outline:3px solid var(--cream);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference) {
+  .motion .demo-next:not([inert]) svg {animation:opening-arrow-bob 1.75s ease-in-out infinite}
+}
+@keyframes opening-arrow-bob {0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+.motion .demo-foot {min-height:79px;flex-shrink:0}
+@media(max-width:720px) {
+  .motion .demo-hero-grid {grid-template-rows:auto auto auto;padding-block:8px;row-gap:clamp(8px,1.8svh,16px)}
+  .motion .demo-hero-art {width:min(100%,44svh,410px,var(--art-room,100%))}
+  .motion .demo-foot {min-height:42px}
+  .motion .demo-next {width:56px;height:50px}
+  .demo-next svg {width:45px;height:45px}
+}
+.motion .demo-sheet {pointer-events:none}
+.motion .demo-sheet[aria-hidden="false"] {visibility:visible}
+.motion .demo-sheet[aria-hidden="true"] {visibility:hidden}
+.motion .demo-sheet[aria-hidden="false"] .demo-words,
+.motion .demo-sheet[aria-hidden="false"] .demo-pile {pointer-events:auto}
+.motion .demo-pile {aspect-ratio:1.35}
+.motion .demo-pile::before,.motion .demo-pile::after {display:none}
+.demo-print-window,.demo-print-counter,.demo-print-stock {display:contents}
+.motion .demo-print-window {position:absolute;inset:-16%;overflow:hidden;display:block}
+.motion .demo-print-counter {position:absolute;inset:0;display:block}
+.motion .demo-print-stock {position:absolute;inset:12.121212%;display:grid;place-items:center;isolation:isolate}
+.motion .demo-print-stock::before,.motion .demo-print-stock::after {
+  content:"";position:absolute;inset:1%;background:var(--cream);border:2px solid var(--ink);border-radius:4px;transform:rotate(4deg)
+}
+.motion .demo-print-stock::after {transform:rotate(.5deg);background:var(--mark)}
+.motion .demo-word-content {position:relative;isolation:isolate}
+.motion .demo-highlight {background:none}
+.demo-ink-line {position:absolute;z-index:-1;background:var(--mark);transform-origin:right;pointer-events:none}
+html:not(.motion) .demo-ink-line {display:none}
+.motion .receipt .ticket dl>div::before,.motion .cinema::after {display:none}
+.ticket-band {position:absolute;inset:7% -2%;background:var(--mint);z-index:-1;transform-origin:right}
+.film-window {position:absolute;top:8px;inset-inline:8px;height:5px;overflow:hidden}
+.film-holes {position:absolute;inset:0 0 0 -102px;background:repeating-linear-gradient(90deg,var(--cream) 0 8px,transparent 8px 17px)}
+html:not(.motion) :is(.film-window,.ticket-band) {display:none}
+@media(min-width:721px) and (min-height:860px) {
+  .motion .demo-hero-grid {grid-template-rows:60px auto 60px}
+  .motion .demo-hero-type,.motion .demo-hero-art {grid-row:2}
+  .motion .demo-next {grid-row:3}
+}
+@media(max-width:720px) and (max-height:630px),(min-width:721px) and (max-height:580px) {
+  .motion .demo-foot {min-height:54px;padding-block:8px}
+  .motion .demo-next {position:absolute;bottom:3px;left:calc(50% - 25px);width:50px;height:48px}
+  .motion .demo-next svg {width:40px;height:40px}
+  .motion .demo-hero-grid {grid-template-rows:auto auto;padding-block:4px;row-gap:8px}
+}
+@media(min-width:721px) and (max-height:580px) {
+  .motion .demo-mast {padding-block:8px}
+  .motion .demo-hero-grid {grid-template-rows:auto}
+  .motion .demo-chat {margin-top:12px;height:clamp(90px,24svh,135px)}
+}
+
+/* Timon 03.12: Ben asked for a large, distinct arrow («חץ גדול», «חץ מובחן») */
+.motion .demo-next{width:78px;height:78px;border-radius:50%;background:var(--sun);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.motion .demo-next svg{width:42px;height:42px;stroke-width:2.6}
+@media(min-width:721px){.motion .demo-next{width:90px;height:90px}.motion .demo-next svg{width:48px;height:48px}}
+@media(max-width:720px) and (max-height:630px),(min-width:721px) and (max-height:580px){.motion .demo-next{width:58px;height:58px;left:calc(50% - 29px);bottom:8px}.motion .demo-next svg{width:32px;height:32px}}
 </style>
-<main id="main"><div class="opening"><section class="demo-hero"><div class="demo-cover"><header class="demo-mast"><span class="demo-brand"><svg aria-hidden="true" viewbox="0 0 24 32"><use height="32" href="#logo-b" width="24"></use></svg><bdi>Benefits</bdi></span><span class="demo-course">קורס AI בזום</span></header><div class="demo-hero-grid"><div class="demo-hero-type"><h1 class="demo-headline">אתם כבר עובדים עם <bdi>AI</bdi>, <em>אבל...</em></h1><div class="demo-chat"><p class="demo-utterance">הכל מפוזר לכם,</p><p class="demo-utterance">אתם רבים איתו על תוצרים,</p><p class="demo-utterance">לא יודעים באיזה כלי להשתמש</p><p class="demo-utterance">ותשובה טובה ממנו זה עדיין עניין של מזל?</p></div></div><div aria-label="בנג׳מין מציג את הצעת המחיר להזמנה של 12 חולצות" class="demo-hero-art" role="img">
+<main id="main"><div class="opening"><section class="demo-hero"><div class="demo-cover"><header class="demo-mast"><span class="demo-brand"><svg aria-hidden="true" viewbox="0 0 24 32"><use height="32" href="#logo-b" width="24"></use></svg><bdi>Benefits</bdi></span></header><div class="demo-hero-grid"><div class="demo-hero-type"><h1 class="demo-headline">אתם כבר עובדים עם <bdi>AI</bdi>, <em>אבל...</em></h1><div class="demo-chat"><p class="demo-utterance">הכל מפוזר לכם,</p><p class="demo-utterance">אתם רבים איתו על תוצרים,</p><p class="demo-utterance">לא יודעים באיזה כלי להשתמש</p><p class="demo-utterance">ותשובה טובה ממנו זה עדיין עניין של מזל?</p></div></div><div aria-label="בנג׳מין מציג את הצעת המחיר להזמנה של 12 חולצות" class="demo-hero-art" role="img">
 <svg aria-hidden="true" class="demo-backdrop" viewbox="0 0 520 440">
 <defs>
 <pattern height="10" id="hero-dots" patternunits="userSpaceOnUse" width="10"><circle cx="3" cy="3" fill="#24213b" r="1.6"></circle></pattern>
@@ -723,7 +802,7 @@ html:not(.motion) .orbit-icons {display:none}
 <path d="M52 26v5m7-12v19m7-25v30m7-22v15m7-18v21m7-13v5m7-13v22m7-28v33m7-23v13m7-9v5" stroke="#1d2432" stroke-linecap="round" stroke-width="3"></path>
 </svg>
 <svg aria-hidden="true" class="demo-spark-sticker" data-depth="-42" viewbox="0 0 75 82"><path d="m39 2 4 25 24-10-15 22 20 13-28-2-8 28-5-28-26 9 18-23L3 24l27 2Z" fill="#d5b4fe" stroke="#1d2432" stroke-linejoin="round" stroke-width="3"></path></svg>
-</div></div><div class="demo-foot"><span class="demo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><a class="demo-next" href="#hero-answer-1" aria-label="המשך"><span hidden aria-hidden="true">↓</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div></div></section><section class="demo-bridge demo-answer" id="hero-answer-1"><div class="demo-bridge-inner"><div class="demo-bridge-copy"><h2>אולי קשה לכם להאמין, אבל זה יכול להיות אחרת.</h2><p>ואם בא לכם לדעת איך - הגעתם למקום הנכון.</p></div><div class="demo-bridge-art" aria-hidden="true"><svg class="demo-main-print" aria-hidden="true" viewBox="0 0 320 240"><use href="#art-idea" width="320" height="240"/></svg><svg aria-hidden="true" class="demo-mini-print" viewbox="0 0 64 60"><g fill="#1d2432" stroke="#1d2432" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M57 29c0 16-10 26-25 26S7 45 7 31 18 6 32 6s25 8 25 23Z" fill="#1d2432"></path><path d="M55 26c2 14-9 26-24 26S5 42 5 28 15 4 30 4s24 8 25 22Z" fill="#ffd24a"></path><path d="m10 20 19 1-2 10q-9 5-14-2zm24 1 18-2-3 11q-9 5-13-1z"></path><path d="M26 24q4-4 10 0" fill="none"></path><path d="m17 23 5 1m17-1 5-1" stroke="#fef9e8" stroke-width="2"></path><path d="M23 38q8 6 17-3" fill="none"></path><path d="m54 8 3-5m2 11 4-1"></path></g></svg></div></div></section><section class="demo-bridge demo-focus" id="chains-focus"><div class="demo-bridge-inner"><div class="demo-bridge-copy"><h2>הפוקוס שלנו ב-Benefits הוא <em>שרשראות עבודה</em>.</h2><p>כי דיי, נגמרה התקופה של לבקש מהצ'אט משימה אחת וזהו.</p></div><div class="demo-bridge-art" aria-hidden="true"><svg class="demo-main-print" aria-hidden="true" viewBox="0 0 320 240"><use href="#sample-workflow" width="320" height="240"/></svg><svg aria-hidden="true" class="demo-mini-print" viewbox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M22 15 Q10 16 11 29l1 13 10-4q18 5 21-6t-5-16Z" fill="#b7ead2"></path><path d="m42 28 7-4 1-8m0 6 5-4m-6 6-3-6" fill="none"></path><g transform="translate(26 25)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg></div></div></section><section class="demo-question"><h2>אתם בטח שואלים: <em>"מה הכוונה?"</em></h2><p>הנה שלוש דוגמאות, ככה בקטנה:</p></section><div class="demo-chapters"><section class="demo-chapter" aria-labelledby="chain-1"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-1">משיחה להצעת מחיר</h2><span class="demo-ordinal" aria-hidden="true">01 / 03</span></div><nav class="demo-rail" aria-label="משיחה להצעת מחיר"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. השיחה עם הלקוח מוקלטת"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button><button class="demo-stop" type="button" aria-label="2. הפרטים החשובים נשלפים ממנה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 6 6"/></svg></button><button class="demo-stop" type="button" aria-label="3. מידע קודם נאסף על אותו לקוח"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 21c0-8 16-8 16 0"/></svg></button><button class="demo-stop" type="button" aria-label="4. הצעת מחיר נבנית בעיצוב של העסק"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Zm8 0v6h5M9 13h7m-7 4h5"/></svg></button><button class="demo-stop" type="button" aria-label="5. ההצעה המוכנה ללקוח מחכה לשליחה במייל שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5h19v13h-19Zm0 0 9.5 8 9.5-8"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">השיחה עם <span class="demo-highlight">הלקוח מוקלטת</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-audio" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">הפרטים החשובים <span class="demo-highlight">נשלפים ממנה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-order" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">מידע קודם נאסף <span class="demo-highlight">על אותו לקוח</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-client" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">הצעת מחיר נבנית <span class="demo-highlight">בעיצוב של העסק</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-quote" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">ההצעה המוכנה ללקוח מחכה <span class="demo-highlight">לשליחה במייל שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-email" width="320" height="240"/></svg></div></div></li></ol></div></div></section><section class="demo-chapter" aria-labelledby="chain-2"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-2">מרעיון לחבילת תוכן</h2><span class="demo-ordinal" aria-hidden="true">02 / 03</span></div><nav class="demo-rail" aria-label="מרעיון לחבילת תוכן"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. רעיון עולה לכם פתאום"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8Zm1 4h4"/></svg></button><button class="demo-stop" type="button" aria-label="2. טקסט מתנסח בקול שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20l-5 1Zm10-10 4 4"/></svg></button><button class="demo-stop" type="button" aria-label="3. תמונה נוצרת במיתוג שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3Zm0 14 6-7 4 4 3-3 5 6M16 8h.01"/></svg></button><button class="demo-stop" type="button" aria-label="4. סרטון מופק על בסיס התמונה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v12H3ZM2 4l18-3 1 4-18 3Zm7 0 2 2m4-3 2 2"/></svg></button><button class="demo-stop" type="button" aria-label="5. הסרטון מתוזמן לפרסום באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5h17v16h-17Zm0 5h17M8 3v5m8-5v5m-8 7h3"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">רעיון עולה <span class="demo-highlight">לכם פתאום</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-idea" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">טקסט מתנסח <span class="demo-highlight">בקול שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-writing" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">תמונה נוצרת <span class="demo-highlight">במיתוג שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-picture" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">סרטון מופק על <span class="demo-highlight">בסיס התמונה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-movie" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">הסרטון מתוזמן <span class="demo-highlight">לפרסום באינסטגרם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-carousel" width="320" height="240"/></svg></div></div></li></ol></div></div></section><section class="demo-chapter" aria-labelledby="chain-3"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-3">מפגישה למצגת, מיילים ויומן</h2><span class="demo-ordinal" aria-hidden="true">03 / 03</span></div><nav class="demo-rail" aria-label="מפגישה למצגת, מיילים ויומן"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. הפגישה מוקלטת"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button><button class="demo-stop" type="button" aria-label="2. ההקלטה מתפרקת להחלטות, משימות ותוכן"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Zm8 0v6h5M9 13h7m-7 4h5"/></svg></button><button class="demo-stop" type="button" aria-label="3. מצגת נבנית בעיצוב העסק"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 5v12h16V5M12 17v4m-4 1 4-2 4 2"/></svg></button><button class="demo-stop" type="button" aria-label="4. מייל זימון לפגישה נוצר למשתתפים"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5h17v16h-17Zm0 5h17M8 3v5m8-5v5m-8 7h3"/></svg></button><button class="demo-stop" type="button" aria-label="5. המצגת נשלחת למשתתפים בסוף הפגישה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 11 19-8-6 18-4-7Zm9 3L21 3"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">הפגישה <span class="demo-highlight">מוקלטת</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-meeting" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">ההקלטה מתפרקת להחלטות, <span class="demo-highlight">משימות ותוכן</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-tasks" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">מצגת נבנית <span class="demo-highlight">בעיצוב העסק</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-slide" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">מייל זימון לפגישה <span class="demo-highlight">נוצר למשתתפים</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-calendar" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">המצגת נשלחת למשתתפים <span class="demo-highlight">בסוף הפגישה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-drafts" width="320" height="240"/></svg></div></div></li></ol></div></div></section></div></div><div class="workbook"><section id="not-prompts" class="hold blush scatter" data-travel><div class="pinned"><div class="work-surface"><div class="prose"><h2>אתם מבינים, הקורס לא מלמד טריקים ולא מחלק "פרומפטים טובים".</h2></div><div class="loose-prints"><svg aria-hidden="true" class="paper-flight" viewBox="0 0 400 200"><defs>
+</div><a class="demo-next" href="#hero-answer-1" aria-label="המשך"><span hidden aria-hidden="true">↓</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div><div class="demo-foot"><span class="demo-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></div></div></section><section class="demo-bridge demo-answer" id="hero-answer-1"><div class="demo-bridge-inner"><div class="demo-bridge-copy"><h2>אולי קשה לכם להאמין, אבל זה יכול להיות אחרת.</h2><p>ואם בא לכם לדעת איך - הגעתם למקום הנכון.</p></div><div class="demo-bridge-art" aria-hidden="true"><svg class="demo-main-print" aria-hidden="true" viewBox="0 0 320 240"><use href="#art-idea" width="320" height="240"/></svg><svg aria-hidden="true" class="demo-mini-print" viewbox="0 0 64 60"><g fill="#1d2432" stroke="#1d2432" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M57 29c0 16-10 26-25 26S7 45 7 31 18 6 32 6s25 8 25 23Z" fill="#1d2432"></path><path d="M55 26c2 14-9 26-24 26S5 42 5 28 15 4 30 4s24 8 25 22Z" fill="#ffd24a"></path><path d="m10 20 19 1-2 10q-9 5-14-2zm24 1 18-2-3 11q-9 5-13-1z"></path><path d="M26 24q4-4 10 0" fill="none"></path><path d="m17 23 5 1m17-1 5-1" stroke="#fef9e8" stroke-width="2"></path><path d="M23 38q8 6 17-3" fill="none"></path><path d="m54 8 3-5m2 11 4-1"></path></g></svg></div></div></section><section class="demo-bridge demo-focus" id="chains-focus"><div class="demo-bridge-inner"><div class="demo-bridge-copy"><h2>הפוקוס שלנו ב-Benefits הוא <em>שרשראות עבודה</em>.</h2><p>כי דיי, נגמרה התקופה של לבקש מהצ'אט משימה אחת וזהו.</p></div><div class="demo-bridge-art" aria-hidden="true"><svg class="demo-main-print" aria-hidden="true" viewBox="0 0 320 240"><use href="#sample-workflow" width="320" height="240"/></svg><svg aria-hidden="true" class="demo-mini-print" viewbox="0 0 60 58"><g stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7"><path d="M22 15 Q10 16 11 29l1 13 10-4q18 5 21-6t-5-16Z" fill="#b7ead2"></path><path d="m42 28 7-4 1-8m0 6 5-4m-6 6-3-6" fill="none"></path><g transform="translate(26 25)"><path d="M-5 0v2m10-2v2m-8 4q3 4 6 0" fill="none"></path></g></g></svg></div></div></section><section class="demo-question"><h2>אתם בטח שואלים: <em>"מה הכוונה?"</em></h2><p>הנה שלוש דוגמאות, ככה בקטנה:</p></section><div class="demo-chapters"><section class="demo-chapter" aria-labelledby="chain-1"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-1">משיחה להצעת מחיר</h2><span class="demo-ordinal" aria-hidden="true">01 / 03</span></div><nav class="demo-rail" aria-label="משיחה להצעת מחיר"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. השיחה עם הלקוח מוקלטת"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button><button class="demo-stop" type="button" aria-label="2. הפרטים החשובים נשלפים ממנה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 6 6"/></svg></button><button class="demo-stop" type="button" aria-label="3. מידע קודם נאסף על אותו לקוח"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 21c0-8 16-8 16 0"/></svg></button><button class="demo-stop" type="button" aria-label="4. הצעת מחיר נבנית בעיצוב של העסק"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Zm8 0v6h5M9 13h7m-7 4h5"/></svg></button><button class="demo-stop" type="button" aria-label="5. ההצעה המוכנה ללקוח מחכה לשליחה במייל שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 5.5h19v13h-19Zm0 0 9.5 8 9.5-8"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">השיחה עם <span class="demo-highlight">הלקוח מוקלטת</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-audio" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">הפרטים החשובים <span class="demo-highlight">נשלפים ממנה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-order" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">מידע קודם נאסף <span class="demo-highlight">על אותו לקוח</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-client" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">הצעת מחיר נבנית <span class="demo-highlight">בעיצוב של העסק</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-quote" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">ההצעה המוכנה ללקוח מחכה <span class="demo-highlight">לשליחה במייל שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-email" width="320" height="240"/></svg></div></div></li></ol></div></div></section><section class="demo-chapter" aria-labelledby="chain-2"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-2">מרעיון לחבילת תוכן</h2><span class="demo-ordinal" aria-hidden="true">02 / 03</span></div><nav class="demo-rail" aria-label="מרעיון לחבילת תוכן"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. רעיון עולה לכם פתאום"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8Zm1 4h4"/></svg></button><button class="demo-stop" type="button" aria-label="2. טקסט מתנסח בקול שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20l-5 1Zm10-10 4 4"/></svg></button><button class="demo-stop" type="button" aria-label="3. תמונה נוצרת במיתוג שלכם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3Zm0 14 6-7 4 4 3-3 5 6M16 8h.01"/></svg></button><button class="demo-stop" type="button" aria-label="4. סרטון מופק על בסיס התמונה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18v12H3ZM2 4l18-3 1 4-18 3Zm7 0 2 2m4-3 2 2"/></svg></button><button class="demo-stop" type="button" aria-label="5. הסרטון מתוזמן לפרסום באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5h17v16h-17Zm0 5h17M8 3v5m8-5v5m-8 7h3"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">רעיון עולה <span class="demo-highlight">לכם פתאום</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-idea" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">טקסט מתנסח <span class="demo-highlight">בקול שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-writing" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">תמונה נוצרת <span class="demo-highlight">במיתוג שלכם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-picture" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">סרטון מופק על <span class="demo-highlight">בסיס התמונה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-movie" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">הסרטון מתוזמן <span class="demo-highlight">לפרסום באינסטגרם</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-carousel" width="320" height="240"/></svg></div></div></li></ol></div></div></section><section class="demo-chapter" aria-labelledby="chain-3"><div class="demo-stage"><div class="demo-stage-inner"><div class="demo-chapter-head"><h2 id="chain-3">מפגישה למצגת, מיילים ויומן</h2><span class="demo-ordinal" aria-hidden="true">03 / 03</span></div><nav class="demo-rail" aria-label="מפגישה למצגת, מיילים ויומן"><span class="demo-wire"></span><span class="demo-fill"></span><button class="demo-stop" type="button" aria-label="1. הפגישה מוקלטת"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6v1a7 7 0 0 0 14 0v-1M12 19v3m-4 0h8"/></svg></button><button class="demo-stop" type="button" aria-label="2. ההקלטה מתפרקת להחלטות, משימות ותוכן"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Zm8 0v6h5M9 13h7m-7 4h5"/></svg></button><button class="demo-stop" type="button" aria-label="3. מצגת נבנית בעיצוב העסק"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 5v12h16V5M12 17v4m-4 1 4-2 4 2"/></svg></button><button class="demo-stop" type="button" aria-label="4. מייל זימון לפגישה נוצר למשתתפים"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 5.5h17v16h-17Zm0 5h17M8 3v5m8-5v5m-8 7h3"/></svg></button><button class="demo-stop" type="button" aria-label="5. המצגת נשלחת למשתתפים בסוף הפגישה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 11 19-8-6 18-4-7Zm9 3L21 3"/></svg></button></nav><ol class="demo-slides"><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">01 / 05</span><p class="demo-caption">הפגישה <span class="demo-highlight">מוקלטת</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-meeting" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">02 / 05</span><p class="demo-caption">ההקלטה מתפרקת להחלטות, <span class="demo-highlight">משימות ותוכן</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-tasks" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">03 / 05</span><p class="demo-caption">מצגת נבנית <span class="demo-highlight">בעיצוב העסק</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-slide" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">04 / 05</span><p class="demo-caption">מייל זימון לפגישה <span class="demo-highlight">נוצר למשתתפים</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-calendar" width="320" height="240"/></svg></div></div></li><li class="demo-sheet"><div class="demo-words"><div class="demo-word-content"><span class="demo-folio" aria-hidden="true">05 / 05</span><p class="demo-caption">המצגת נשלחת למשתתפים <span class="demo-highlight">בסוף הפגישה</span></p></div></div><div class="demo-pile" aria-hidden="true"><div class="demo-plate"><svg aria-hidden="true" viewBox="0 0 320 240"><use href="#art-drafts" width="320" height="240"/></svg></div></div></li></ol></div></div></section></div></div><div class="workbook"><section id="not-prompts" class="hold blush scatter" data-travel><div class="pinned"><div class="work-surface"><div class="prose"><h2>אתם מבינים, הקורס לא מלמד טריקים ולא מחלק "פרומפטים טובים".</h2></div><div class="loose-prints"><svg aria-hidden="true" class="paper-flight" viewBox="0 0 400 200"><defs>
 <g id="loose-page" stroke="#202632" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
 <path d="M-47-66h72l23 23V65h-95z" fill="currentColor"></path><path d="M25-66v23h23" fill="#ffd24a"></path>
 <path d="M-31-32h41m-41 15h58m-58 12h49m-49 12h59m-59 12h36m-36 17h51" fill="none"></path></g></defs>
@@ -1071,257 +1150,269 @@ window.addEventListener('pageshow', syncDetails);
 syncDetails();
 showGroup(0, false);
 </script>
-<script>(() => {
+<script>
+(() => {
+  const one =                                      (selector       , parent           =document) => parent.querySelector   (selector) ;
+  const all =                                      (selector       , parent           =document) => Array.from(parent.querySelectorAll   (selector));
   const root = document.documentElement;
-  const hero = document.querySelector('.demo-hero');
-  const cover = hero.querySelector('.demo-cover');
-  const messages = [...hero.querySelectorAll('.demo-utterance')];
-  const dots = [...hero.querySelectorAll('.demo-dots i')];
-  const layers = [...hero.querySelectorAll('[data-depth]')];
-  const bridges = [...document.querySelectorAll('.demo-bridge')].map(node => ({
-    node, copy: node.querySelector('.demo-bridge-copy'), art: node.querySelector('.demo-main-print'), stamp: node.querySelector('.demo-mini-print')
-  }));
-  const chapters = [...document.querySelectorAll('.demo-chapter')].map(node => ({
-    node, stage: node.querySelector('.demo-stage'), rail: node.querySelector('.demo-rail'), current: -1,
-    buttons: [...node.querySelectorAll('.demo-stop')],
-    sheets: [...node.querySelectorAll('.demo-sheet')].map(node => ({
-      node, words: node.querySelector('.demo-words'), content: node.querySelector('.demo-word-content'), pile: node.querySelector('.demo-pile'), plate: node.querySelector('.demo-plate'), art: node.querySelector('.demo-plate svg')
-    }))
-  }));
   const staticMode = matchMedia('(prefers-reduced-motion:reduce), (max-height:530px) and (max-width:720px)');
-  const clamp = x => Math.min(1,Math.max(0,x));
-  const ease = x => { const t=clamp(x); return t*t*(3-2*t); };
-  const position = (el,y,angle=0,scale=1) => {
-    el.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(4) + ')';
-  };
-  let frame=0, heroRun=1, height=1, chatIndex=0;
-  let bubbleHeights=[];
-  const lastMessage = messages.length - 1;
-  function bubblePose(i,stop){
-    const row=stop>0 ? bubbleHeights[stop-1]*.84+10 : 0;
-    if(i===stop) return [row,1,1];
-    if(i===stop-1) return [0,.62,.84];
-    return i<stop ? [-bubbleHeights[i]*.7,0,.8] : [row+bubbleHeights[stop]+10,0,.91];
+  const clamp = (x       ) => Math.min(1,Math.max(0,x));
+  const ease = (x       ) => {const t=clamp(x); return t*t*(3-2*t)};
+  const pose = (x       ,y       ,angle=0,scale=1) => 'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0) rotate('+angle.toFixed(3)+'deg) scale('+scale.toFixed(5)+')';
+  const down = (y       ,angle=0,scale=1) => pose(0,y,angle,scale);
+  const span = (a       ,b       ,n       ) => Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+  const stops = (values         ) => [...new Set(values.map(n=>Number(clamp(n).toFixed(7))))].sort((a,b)=>a-b);
+  const decoration = (cls       ) => {const el=document.createElement('span');el.className=cls;el.setAttribute('aria-hidden','true');return el};
+  const absTop = (el        ) => el.getBoundingClientRect().top+scrollY;
+                                             
+                                                                                                               
+  const timeline = 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype
+    ? new ScrollTimeline({source:document.scrollingElement ,axis:'y'}) : null;
+  const groups = new Map                 ();
+  const active = new Set         ();
+  let owner        ;
+  function add(el             ,start       ,end       ,at                   ,points         =[0,1]) {
+    if(!el || end<=start)return;
+    const keys=timeline?stops(points).map(offset=>({...at(offset),offset})):[];
+    if(!groups.has(owner)) groups.set(owner,[]);
+    groups.get(owner) .push({el,start,end,at,keys});
   }
-  function draw() {
-    frame=0;
-    if(staticMode.matches) return;
-    const top=window.scrollY;
-    if(top <= heroRun+height) {
-      const progress = clamp(top / heroRun);
-      const phase = progress * lastMessage;
-      const stop = Math.min(Math.floor(phase), lastMessage - 1);
-      const fraction = phase - stop;
-      const blend = .55 * fraction + .45 * ease(fraction);
-      chatIndex = Math.round(phase);
-      messages.forEach((el,i) => {
-        const a=bubblePose(i,stop), b=bubblePose(i,stop+1);
-        const mix=j=>a[j]+(b[j]-a[j])*blend;
-        el.style.opacity=String(mix(1));
-        position(el,mix(0),0,mix(2));
-        dots[i].classList.toggle('on',i===chatIndex);
-      });
-      layers.forEach(el => {
-        const depth=Number(el.dataset.depth);
-        position(el,depth*(progress-.2),depth*.22*Math.sin(phase),1);
-      });
+  function activate(group        ,on        ) {
+    if(on===active.has(group))return;
+    if(on)active.add(group);else active.delete(group);
+    for(const t of groups.get(group) || []){
+      if(on && timeline)t.animation=t.el.animate(t.keys,{timeline,rangeStart:t.start+'px',rangeEnd:t.end+'px',fill:'both'});
+      else if(!on && t.animation){t.animation.cancel();t.animation=undefined}
     }
-    bridges.forEach(b => {
-      const distance=(top+height*.5-b.mid)/height;
-      if(Math.abs(distance)>1.6) return;
-      position(b.copy,-distance*14);
-      position(b.art,-distance*42,distance*8);
-      position(b.stamp,distance*35,-distance*14);
-    });
-    chapters.forEach(c => {
-      if(top+height<c.top || top>c.top+c.run+height) return;
-      const last = c.sheets.length - 1;
-      const phase = clamp((top - c.top) / c.run) * (last + .22);
-      const index = Math.min(last, Math.round(phase));
-      c.rail.style.setProperty('--progress', String(clamp(phase / last)));
-      if(c.current!==index){
-        c.current=index;
-        c.buttons.forEach((button,i) => {
-          if(i===index) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');
-          button.classList.toggle('visited',i<index);
-        });
-      }
-      c.sheets.forEach((s,i) => {
-        const delta = phase - i;
-        const distance = Math.abs(delta);
-        s.node.style.visibility = distance < 1 ? 'visible' : 'hidden';
-        if (distance >= 1) return;
-
-        // Slow travel through the reading position, wider spacing at the handoff.
-        const textDelta = i === last ? Math.min(delta, 0) : delta;
-        const offset = -textDelta * (32 + 3.2 * textDelta * textDelta * s.captionHeight);
-        position(s.content, offset);
-        s.words.style.opacity = String(1 - ease((distance - .34) / .48));
-        s.words.style.setProperty('--stroke', (100 * ease((delta + .35) / .55)).toFixed(2) + '%');
-
-        // The incoming print slides over its predecessor in document order.
-        const entry = ease((delta + .88) / .72);
-        // Reveal opaque paper from its lower edge so the two prints never ghost.
-        const inset = 116 - 132 * entry;
-        s.pile.style.clipPath = entry < 1 ? 'inset(' + inset.toFixed(2) + '% -16% -16%)' : 'none';
-        s.pile.style.opacity = String(1 - ease((delta - .62) / .36));
-        position(s.pile, -delta * 28 + (1 - entry) * 24, -delta * 2);
-        position(s.plate, -delta * 8, -delta * 2);
-        position(s.art, -delta * 8, delta * 3, 1 + delta * .035);
-      });
-    });
+    if(on && !timeline) renderFallback(scrollY);
   }
-  function measure() {
-    root.classList.toggle('motion',!staticMode.matches);
-    if(staticMode.matches){
-      [...document.querySelectorAll('.opening [style]')].forEach(el => {
-        for(const key of ['transform','opacity','visibility','clip-path','--stroke','--progress']) el.style.removeProperty(key);
-      });
-      return;
-    }
-    height=cover.offsetHeight;
-    bubbleHeights=messages.map(el=>el.offsetHeight);
-    heroRun=Math.max(1,hero.offsetHeight-height);
-    const top=window.scrollY;
-    bridges.forEach(b=>{const box=b.node.getBoundingClientRect();b.mid=top+box.top+box.height/2;});
-    chapters.forEach(c => {
-      c.top = c.node.getBoundingClientRect().top + top;
-      c.run = Math.max(1, c.node.offsetHeight - c.stage.offsetHeight);
-      c.sheets.forEach(s => { s.captionHeight = s.content.offsetHeight; });
-    });
-    draw();
+  function renderFallback(y       ){
+    for(const group of active)for(const t of groups.get(group) )Object.assign((t.el               ).style,t.at(clamp((y-t.start)/(t.end-t.start))));
   }
-  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
-  chapters.forEach(c=>c.buttons.forEach((b,i)=>b.addEventListener('click',()=>window.scrollTo(0,c.top+c.run*i/(c.sheets.length-1+.22)))));
-  hero.querySelector('.demo-next').addEventListener('click',event=>{
-    if(chatIndex===lastMessage)return;
-    event.preventDefault();window.scrollTo(0,heroRun*(chatIndex+1)/lastMessage);
-  });
-  addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',measure);
-  staticMode.addEventListener('change',measure);
-  measure();document.fonts.ready.then(measure);
-})();</script>
-<script>(() => {
-  const root = document.documentElement;
-  const media = matchMedia('(prefers-reduced-motion:reduce), (max-height:530px) and (max-width:720px)');
-  const find =                                  (selector       , node            = document) => node.querySelector   (selector);
-  const all =                                  (selector       , node            = document) => Array.from(node.querySelectorAll   (selector));
-  const clamp = (n       ) => Math.max(0,Math.min(1,n));
-  const smooth = (n       ) => {const p=clamp(n); return p*p*(3-2*p);};
-  const pose = (el                            ,x       ,y       ,angle=0,scale=1) => {
-    if (el) el.style.transform = 'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+angle.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
-  };
-  const sections = all('[data-travel],.layer-folder').map(node => ({
-    node, start:0, height:0, pin:find('.pinned',node),
-    prose:find('.prose',node), mount:find('.mount',node), seal:find('.seal',node),
-    papers:all            ('.flying-sheet',node), strip:find('.folder-cover svg',node),
-    day:find('.turn-page.day',node), nightCopy:find('.night .prose',node), dayCopy:find('.day .prose',node),
-    symbols:all('.orbit-icons i',node), cinema:find('.cinema',node),
-    desktop:find('.platform-desktop',node), phone:find('.platform-phone',node),
-    portrait:find('.portrait img',node), firstMessage:find('#support-whatsapp-1',node), lastMessage:find('#support-whatsapp-2',node), pulse:find            ('.cable-pulse',node),
-    receipt:find('.receipt',node), amounts:all('.ticket dl>div',node), facts:all('.course-facts li svg',node)
+  // Only nearby sections need composited layers. Prime the next section before it enters.
+  const observer = new IntersectionObserver(entries=>{
+    for(const entry of entries) if(groups.has(entry.target))activate(entry.target,entry.isIntersecting);
+    updateSteps();
+  },{rootMargin:'125% 0px'});
+  const hero=one('.demo-hero'),cover=one('.demo-cover'),next=one                   ('.demo-next');
+  const messages=all('.demo-utterance'),dots=all('.demo-dots i'),grid=one('.demo-hero-grid');
+  const lastMessage=messages.length-1;
+  let heroRun=1,height=1,chatIndex=-1;
+  const chapters=all('.demo-chapter').map(node=>({
+    node,top:0,run:1,current:-1,buttons:all('button.demo-stop',node),
+    sheets:all('.demo-sheet',node).map(sheet=>{
+      const pile=one('.demo-pile',sheet),plate=one('.demo-plate',pile);
+      const mask=document.createElement('div'),counter=document.createElement('div'),stock=document.createElement('div');
+      mask.className='demo-print-window';counter.className='demo-print-counter';stock.className='demo-print-stock';
+      pile.append(mask);mask.append(counter);counter.append(stock);stock.append(plate);
+      return {sheet,pile,plate,mask,counter,content:one('.demo-word-content',sheet),words:one('.demo-words',sheet)};
+    })
   }));
-  const folders=all('.layer-folder'),stack=find('.layer-stack') ;
-  const viewport = find('.demo-cover') ;
-  const formArt=find('.form-intro img');
-  let frame=0, height=1, formTop=0, formHeight=0;
-  function paint() {
-    frame=0;
-    if(media.matches) return;
-    const y=window.scrollY;
-    for (const s of sections) {
-      const local=y-s.start;
-      if(local < -height-4 || local > s.height+4) continue;
-      const across=clamp((local+height)/(s.height+height));
-      const drift=across*2-1;
-      const pinned=clamp(local/Math.max(1,s.height-height));
-      pose(s.prose,0,-drift*13);
-      pose(s.mount,drift*11,-drift*36,-4+drift*7);
-      pose(s.seal,-drift*12,drift*28,drift*16);
-      if(s.papers.length){
-        const toss = pinned*.84 + across*.16;
-        const narrow=innerWidth<=720?.67:1;
-        s.papers.forEach((sheet,i)=>{
-          const xs=[-108,97,24],ys=[-43,-57,-94],angles=[-31,29,11];
-          pose(sheet,(toss-.18)*xs[i]*narrow,(toss-.18)*ys[i],(toss-.18)*angles[i]);
-        });
-      }
-      if(s.strip) pose(s.strip,0,0,-9+across*18);
-      if(s.day){
-        const radius=clamp((pinned-.10)/.79)*156;
-        s.day.style.clipPath='circle('+radius.toFixed(2)+'% at 50% 31%)';
-        s.nightCopy .style.opacity=String(1-smooth((pinned-.12)/.32));
-        s.dayCopy .style.opacity=String(smooth((pinned-.42)/.34));
-        pose(s.nightCopy,0,-16*pinned);pose(s.dayCopy,0,20*(1-pinned));
-        s.symbols.forEach((el,i)=>{
-          pose(el,(i-1.5)*(1-pinned)*18,Math.sin((pinned+.13*i)*Math.PI)*-25+(i%2?1:-1)*(1-pinned)*17,(i%2?1:-1)*(1-pinned)*27);
-        });
-      }
-      if(s.cinema){
-        pose(s.cinema,0,13-24*across,-1.6+2.6*across);
-        s.cinema.style.setProperty('--reel',(pinned*94).toFixed(2)+'px');
-      }
-      if(s.desktop) {
-        pose(s.desktop,-10*pinned,-12*pinned,-3+2*pinned,1.025-.085*pinned);
-        pose(s.phone,-17*pinned,34-53*pinned,6-11*pinned,.73+.36*pinned);
-      }
-      if(s.pulse) s.pulse.style.strokeDashoffset=String(18-across*455);
-      if(s.portrait && s.firstMessage && s.lastMessage){
-        pose(s.portrait,8-16*pinned,14-29*pinned,-2+3*pinned,.88+.18*pinned);
-        const swap=smooth((pinned-.17)/.66);
-        const spacing=Math.max(s.firstMessage.offsetHeight,s.lastMessage.offsetHeight)*.76+12;
-        pose(s.firstMessage,0,-spacing*swap,0,1-.1*swap);
-        s.firstMessage.style.opacity=String(1-smooth((pinned-.25)/.28));
-        pose(s.lastMessage,0,spacing*(1-swap),0,.9+.1*swap);
-        s.lastMessage.style.opacity=String(smooth((pinned-.42)/.26));
-      }
-      if(s.receipt){
-        pose(s.receipt,0,10-20*pinned,1.5-3*pinned);
-        s.amounts.forEach((row,i)=>row.style.setProperty('--band',String(smooth(1-Math.abs(pinned*2.6-.26-i)))));
-      }
-      s.facts.forEach((el,i)=>pose(el,0,Math.sin(across*Math.PI+i)*7,(i%2?1:-1)*drift*14));
+  function layoutHero(){
+    grid.style.removeProperty('--art-room');
+    if(innerWidth>720)return;
+    const style=getComputedStyle(grid);
+    const separateRow=getComputedStyle(next).position!=='absolute';
+    const available=cover.clientHeight-one('.demo-mast').offsetHeight-one('.demo-foot').offsetHeight
+      -parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(separateRow?2:1)*parseFloat(style.rowGap)
+      -one('.demo-hero-type').offsetHeight-(separateRow?next.offsetHeight:0);
+    grid.style.setProperty('--art-room',Math.max(1,available*520/420)+'px');
+  }
+  function buildOpening(){
+    owner=hero;
+    heroRun=Math.max(1,hero.offsetHeight-height);
+    const heights=messages.map(el=>el.offsetHeight);
+    const bubble=(i       ,step       )=>{
+      const row=step>0?heights[step-1]*.84+10:0;
+      if(i===step)return [row,1,1];
+      if(i===step-1)return [0,.62,.84];
+      return i<step?[-heights[i]*.7,0,.8]:[row+heights[step]+10,0,.91];
+    };
+    messages.forEach((el,i)=>add(el,0,heroRun,p=>{
+      const phase=p*lastMessage,step=Math.min(Math.floor(phase),lastMessage-1),f=phase-step;
+      const a=bubble(i,step),b=bubble(i,step+1),blend=.55*f+.45*ease(f);
+      const mix=(j       )=>a[j]+(b[j]-a[j])*blend;
+      return {opacity:mix(1),transform:down(mix(0),0,mix(2))};
+    },span(0,1,24*lastMessage)));
+    for(const el of all('[data-depth]',hero)){
+      const depth=Number(el.dataset.depth);
+      add(el,0,heroRun,p=>({transform:down(depth*(p-.2),depth*.22*Math.sin(p*lastMessage))}),span(0,1,24));
     }
-    if(formArt && y>formTop-height && y<formTop+formHeight){
-      const p=clamp((y-formTop+height)/(height+formHeight));
-      pose(formArt,0,16-p*40,-3+p*5);
+    for(const b of all('.demo-bridge')){
+      owner=b;
+      const mid=absTop(b)+b.offsetHeight/2-height/2;
+      const bridge=(sel       ,y       ,r=0)=>add(one(sel,b),mid-1.6*height,mid+1.6*height,p=>({transform:down((p-.5)*3.2*y,(p-.5)*3.2*r)}));
+      bridge('.demo-bridge-copy',-14);bridge('.demo-main-print',-42,8);bridge('.demo-mini-print',35,-14);
+    }
+    for(const c of chapters){
+      owner=c.node;c.top=absTop(c.node);c.run=c.node.offsetHeight-one('.demo-stage',c.node).offsetHeight;
+      const last=c.sheets.length-1,unit=c.run/(last+.22);
+      add(one('.demo-fill',c.node),c.top,c.top+last*unit,p=>({transform:'scaleX('+p+')'}));
+      c.sheets.forEach((s,i)=>{
+        // At the ends of a pinned chapter the original phase holds still.
+        const low=Math.max(-1,-i),high=Math.min(1,last+.22-i);
+        const start=c.top+(i+low)*unit,end=c.top+(i+high)*unit;
+        const curve=(el        ,at                   ,breaks         ,samples=32)=>{
+          const pts=[...span(low,high,samples),...breaks].map(d=>(d-low)/(high-low));
+          add(el,start,end,p=>at(low+p*(high-low)),pts);
+        };
+        const h=s.content.offsetHeight;
+        curve(s.content,d=>{const t=i===last?Math.min(d,0):d;return {transform:down(-t*(32+3.2*t*t*h))}},[0],96);
+        curve(s.words,d=>({opacity:1-ease((Math.abs(d)-.34)/.48)}),[-.82,-.34,.34,.82],72);
+        const bounds=s.content.getBoundingClientRect();
+        for(const mark of all('.demo-highlight',s.content)){
+          const thickness=parseFloat(getComputedStyle(mark).fontSize)*.27;
+          for(const box of mark.getClientRects()){
+            if(!box.width)continue;
+            const line=decoration('demo-ink-line');
+            Object.assign(line.style,{left:box.left-bounds.left+'px',top:box.top-bounds.top+(box.height-thickness)*.93+'px',width:box.width+'px',height:thickness+'px'});
+            s.content.append(line);
+            curve(line,d=>({transform:'scaleX('+ease((d+.35)/.55)+')'}),[-.35,.2],72);
+          }
+        }
+        const remaining=(d       )=>1-ease((d+.88)/.72);
+        curve(s.mask,d=>({transform:'translateY('+100*remaining(d)+'%)'}),[-.88,-.16],72);
+        curve(s.counter,d=>({transform:'translateY('+(-100*remaining(d))+'%)'}),[-.88,-.16],72);
+        curve(s.pile,d=>({opacity:1-ease((d-.62)/.36),transform:down(-d*28+remaining(d)*24,-d*2)}),[-.88,-.16,.62,.98],72);
+        curve(s.plate,d=>({transform:down(-d*8,-d*2)}),[],1);
+        curve(one('svg',s.plate),d=>({transform:down(-d*8,d*3,1+d*.035)}),[],1);
+      });
+    }
+  }
+  function buildWorkbook(){
+    const stack=one('.layer-stack'),folders=all('.layer-folder',stack);
+    folders.forEach((el,i)=>el.style.setProperty('--depth',String(i)));
+    stack.classList.toggle('stacked',folders.every(el=>el.offsetHeight+height*.18+28<height));
+    for(const node of all('[data-travel],.layer-folder')){
+      owner=node;
+      const start=node.matches('.layer-folder') && stack.classList.contains('stacked')?node.offsetTop+absTop(stack):absTop(node);
+      const size=node.getBoundingClientRect().height,end=start+size,enter=start-height;
+      const run=Math.max(1,size-height);
+      const across=(sel       ,fn                   ,n=1)=>add(one(sel,node),enter,end,fn,span(0,1,n));
+      const pin=(el             ,fn                   ,n=1,breaks         =[])=>add(el,start,start+run,fn,[...span(0,1,n),...breaks]);
+      const day=one('.turn-page.day',node);
+      if(!day)across('.prose',p=>({transform:down(-(2*p-1)*13)}));
+      across('.mount',p=>({transform:pose((2*p-1)*11,-(2*p-1)*36,-4+(2*p-1)*7)}));
+      across('.seal',p=>({transform:pose(-(2*p-1)*12,(2*p-1)*28,(2*p-1)*16)}));
+      all('.flying-sheet',node).forEach((el,i)=>{
+        const x=[-108,97,24][i]*(innerWidth<=720?.67:1),y=[-43,-57,-94][i],r=[-31,29,11][i];
+        add(el,enter,end,p=>{
+          const toss=clamp((p*(height+size)-height)/run)*.84+p*.16-.18;
+          return {transform:pose(toss*x,toss*y,toss*r)};
+        },[0,height/(height+size),(height+run)/(height+size),1]);
+      });
+      across('.folder-cover svg',p=>({transform:down(0,-9+p*18)}));
+      if(day){
+        pin(day,p=>({clipPath:'circle('+clamp((p-.1)/.79)*156+'% at 50% 31%)'}),1,[.1,.89]);
+        pin(one('.night .prose',node),p=>({transform:down(-16*p),opacity:1-ease((p-.12)/.32)}),64,[.12,.44]);
+        pin(one('.day .prose',node),p=>({transform:down(20*(1-p)),opacity:ease((p-.42)/.34)}),64,[.42,.76]);
+        all('.orbit-icons i',node).forEach((el,i)=>pin(el,p=>({transform:pose((i-1.5)*(1-p)*18,Math.sin((p+.13*i)*Math.PI)*-25+(i%2?1:-1)*(1-p)*17,(i%2?1:-1)*(1-p)*27)}),32));
+      }
+      across('.cinema',p=>({transform:down(13-24*p,-1.6+2.6*p)}));
+      pin(one('.film-holes',node),p=>({transform:pose(p*94,0)}));
+      pin(one('.platform-desktop',node),p=>({transform:pose(-10*p,-12*p,-3+2*p,1.025-.085*p)}));
+      pin(one('.platform-phone',node),p=>({transform:pose(-17*p,34-53*p,6-11*p,.73+.36*p)}));
+      across('.cable-pulse',p=>({strokeDashoffset:String(18-p*455)}));
+      const first=one('#support-whatsapp-1',node),last=one('#support-whatsapp-2',node);
+      if(first&&last){
+        const spacing=Math.max(first.offsetHeight,last.offsetHeight)*.76+12;
+        pin(one('.portrait img',node),p=>({transform:pose(8-16*p,14-29*p,-2+3*p,.88+.18*p)}));
+        pin(first,p=>{const swap=ease((p-.17)/.66);return {transform:pose(0,-spacing*swap,0,1-.1*swap),opacity:1-ease((p-.25)/.28)}},64,[.17,.83,.25,.53]);
+        pin(last,p=>{const swap=ease((p-.17)/.66);return {transform:pose(0,spacing*(1-swap),0,.9+.1*swap),opacity:ease((p-.42)/.26)}},64,[.17,.83,.42,.68]);
+      }
+      pin(one('.receipt',node),p=>({transform:down(10-20*p,1.5-3*p)}));
+      all('.ticket-band',node).forEach((el,i)=>pin(el,p=>({transform:'scaleX('+ease(1-Math.abs(p*2.6-.26-i))+')'}),64,[(i+.26)/2.6]));
+      all('.course-facts li svg',node).forEach((el,i)=>add(el,enter,end,p=>({transform:down(Math.sin(p*Math.PI+i)*7,(i%2?1:-1)*(2*p-1)*14)}),span(0,1,24)));
+    }
+    owner=one('#signup');
+    const start=absTop(owner)-height;
+    add(one('.form-intro img'),start,start+height+owner.getBoundingClientRect().height,p=>({transform:down(16-p*40,-3+p*5)}));
+  }
+  const film=decoration('film-window');film.append(decoration('film-holes'));one('.cinema').append(film);
+  for(const row of all('.ticket dl>div'))row.append(decoration('ticket-band'));
+  function updateSteps(){
+    if(staticMode.matches)return;
+    const y=Math.max(0,scrollY),hide=y>0;
+    if(next.inert!==hide)next.inert=hide;
+    const index=Math.round(clamp(y/heroRun)*lastMessage);
+    if(index!==chatIndex){chatIndex=index;dots.forEach((dot,i)=>dot.classList.toggle('on',i===index))}
+    for(const c of chapters){
+      const phase=clamp((y-c.top)/c.run)*(c.sheets.length-1+.22),current=Math.min(c.sheets.length-1,Math.round(phase));
+      if(current!==c.current){
+        c.current=current;c.buttons.forEach((button,i)=>{
+          if(i===current)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+          button.classList.toggle('visited',i<current);
+        });
+      }
+      c.sheets.forEach(({sheet},i)=>{
+        const hidden=String(Math.abs(phase-i)>=1);
+        if(sheet.getAttribute('aria-hidden')!==hidden)sheet.setAttribute('aria-hidden',hidden);
+      });
+    }
+    if(!timeline)renderFallback(y);
+  }
+  // Crossing one of these document positions is the only time navigation or
+  // accessibility state changes. The browser samples continuous motion itself.
+  const thresholds=decoration('scroll-thresholds');
+  Object.assign(thresholds.style,{position:'absolute',top:'0',left:'0',width:'1px',height:'0',pointerEvents:'none'});
+  document.body.append(thresholds);
+  const crossing=new IntersectionObserver(updateSteps,{threshold:[0,1]});
+  function observeSteps(){
+    const at=[0,...messages.slice(1).map((_,i)=>heroRun*(i+.5)/lastMessage)];
+    for(const c of chapters){
+      const unit=c.run/(c.sheets.length-1+.22);
+      for(let step=0;step<c.sheets.length;step++)at.push(c.top+step*unit,c.top+(step+.5)*unit);
+    }
+    const origin=absTop(thresholds);
+    for(const y of at){
+      const marker=document.createElement('i');
+      Object.assign(marker.style,{position:'absolute',top:(y-origin)+'px',width:'1px',height:'1px'});
+      thresholds.append(marker);crossing.observe(marker);
     }
   }
   function measure(){
-    height=viewport.offsetHeight || innerHeight;
-    if(media.matches) {
-      stack.classList.remove('stacked');
-      all                        ('.workbook [style],.form-intro img[style]').forEach(el=>{
-        ['transform','opacity','clip-path','stroke-dashoffset','--reel','--band'].forEach(key=>el.style.removeProperty(key));
-      });
-      return;
+    observer.disconnect();crossing.disconnect();thresholds.replaceChildren();
+    for(const group of [...active])activate(group,false);
+    if(!timeline)for(const tracks of groups.values())for(const t of tracks){
+      for(const key of Object.keys(t.at(0))) (t.el               ).style.removeProperty(key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()));
     }
-    folders.forEach((el,i)=>el.style.setProperty('--depth',String(i)));
-    stack.classList.toggle('stacked',folders.every(el=>el.offsetHeight+height*.18+28<height));
-    const y=scrollY;
-    for(const s of sections) {
-      const box=s.node.getBoundingClientRect();
-      // Sticky folders translate within their parent. Their layout offset is stable.
-      s.start=s.strip && stack.classList.contains('stacked') ? s.node.offsetTop+stack.getBoundingClientRect().top+y : box.top+y;
-      s.height=box.height;
+    groups.clear();
+    for(const line of all('.demo-ink-line'))line.remove();
+    root.classList.toggle('motion',!staticMode.matches);
+    if(staticMode.matches){
+      one('.layer-stack').classList.remove('stacked');
+      for(const c of chapters)for(const s of c.sheets)s.sheet.removeAttribute('aria-hidden');
+      next.inert=false;return;
     }
-    const box=find('#signup') .getBoundingClientRect();
-    formTop=box.top+y;formHeight=box.height;
-    paint();
+    layoutHero();height=cover.offsetHeight;
+    buildOpening();buildWorkbook();if(timeline)observeSteps();
+    for(const group of groups.keys()){
+      const rect=group.getBoundingClientRect();
+      activate(group,rect.bottom>-height*1.25 && rect.top<height*2.25);
+      observer.observe(group);
+    }
+    updateSteps();
   }
-  function schedule() {if(!frame && !media.matches) frame=requestAnimationFrame(paint);}
-  let measuring=0;
-  function remeasure(){if(!measuring)measuring=requestAnimationFrame(()=>{measuring=0;measure();});}
-  addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',remeasure);addEventListener('pageshow',remeasure);
-  media.addEventListener('change',remeasure);
-  if('ResizeObserver' in window) {
-    const observer=new ResizeObserver(remeasure);
-    for(const node of [find('.opening'),find('.workbook'),find('#signup')]) if(node)observer.observe(node);
+  next.addEventListener('click',event=>{
+    if(chatIndex===lastMessage)return;
+    event.preventDefault();
+    const target=Math.min(lastMessage,chatIndex+1);
+    scrollTo(0,heroRun*target/lastMessage);
+    if(event.detail===0){messages[target].tabIndex=-1;messages[target].focus({preventScroll:true})}
+  });
+  for(const c of chapters)c.buttons.forEach((el,i)=>el.addEventListener('click',()=>scrollTo(0,c.top+c.run*i/(c.sheets.length-1+.22))));
+  let frame=0;
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure()})};
+  if(!timeline)addEventListener('scroll',updateSteps,{passive:true});
+  addEventListener('resize',schedule);addEventListener('pageshow',schedule);
+  staticMode.addEventListener('change',schedule);
+  if('ResizeObserver' in window){
+    const resize=new ResizeObserver(schedule);
+    for(const el of all('.opening,.workbook,#signup'))resize.observe(el);
   }
-  document.fonts.ready.then(remeasure);
-  measure();
-})();</script>
+  measure();document.fonts.ready.then(schedule);
+})();
+</script>
 <script>(()=>{const reduced=matchMedia("(prefers-reduced-motion:reduce)");const stack=document.querySelector(".layer-stack");
   for (const folder of stack.children) {
     const strip = folder.querySelector('.print-strip');
