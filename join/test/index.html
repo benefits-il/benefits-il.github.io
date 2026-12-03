@@ -1152,265 +1152,430 @@ showGroup(0, false);
 </script>
 <script>
 (() => {
-  const one =                                      (selector       , parent           =document) => parent.querySelector   (selector) ;
-  const all =                                      (selector       , parent           =document) => Array.from(parent.querySelectorAll   (selector));
-  const root = document.documentElement;
-  const staticMode = matchMedia('(prefers-reduced-motion:reduce), (max-height:530px) and (max-width:720px)');
-  const clamp = (x       ) => Math.min(1,Math.max(0,x));
-  const ease = (x       ) => {const t=clamp(x); return t*t*(3-2*t)};
-  const pose = (x       ,y       ,angle=0,scale=1) => 'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0) rotate('+angle.toFixed(3)+'deg) scale('+scale.toFixed(5)+')';
-  const down = (y       ,angle=0,scale=1) => pose(0,y,angle,scale);
-  const span = (a       ,b       ,n       ) => Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
-  const stops = (values         ) => [...new Set(values.map(n=>Number(clamp(n).toFixed(7))))].sort((a,b)=>a-b);
-  const decoration = (cls       ) => {const el=document.createElement('span');el.className=cls;el.setAttribute('aria-hidden','true');return el};
-  const absTop = (el        ) => el.getBoundingClientRect().top+scrollY;
-                                             
-                                                                                                               
-  const timeline = 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype
-    ? new ScrollTimeline({source:document.scrollingElement ,axis:'y'}) : null;
-  const groups = new Map                 ();
-  const active = new Set         ();
-  let owner        ;
-  function add(el             ,start       ,end       ,at                   ,points         =[0,1]) {
-    if(!el || end<=start)return;
-    const keys=timeline?stops(points).map(offset=>({...at(offset),offset})):[];
-    if(!groups.has(owner)) groups.set(owner,[]);
-    groups.get(owner) .push({el,start,end,at,keys});
-  }
-  function activate(group        ,on        ) {
-    if(on===active.has(group))return;
-    if(on)active.add(group);else active.delete(group);
-    for(const t of groups.get(group) || []){
-      if(on && timeline)t.animation=t.el.animate(t.keys,{timeline,rangeStart:t.start+'px',rangeEnd:t.end+'px',fill:'both'});
-      else if(!on && t.animation){t.animation.cancel();t.animation=undefined}
+    const one = (selector, parent = document) => parent.querySelector(selector);
+    const all = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+    const root = document.documentElement;
+    const staticMode = matchMedia('(prefers-reduced-motion:reduce), (max-height:530px) and (max-width:720px)');
+    const clamp = (x) => Math.min(1, Math.max(0, x));
+    const ease = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
+    const pose = (x, y, angle = 0, scale = 1) => 'translate3d(' + x.toFixed(3) + 'px,' + y.toFixed(3) + 'px,0) rotate(' + angle.toFixed(3) + 'deg) scale(' + scale.toFixed(5) + ')';
+    const down = (y, angle = 0, scale = 1) => pose(0, y, angle, scale);
+    const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+    const stops = (values) => [...new Set(values.map(n => Number(clamp(n).toFixed(7))))].sort((a, b) => a - b);
+    const decoration = (cls) => { const el = document.createElement('span'); el.className = cls; el.setAttribute('aria-hidden', 'true'); return el; };
+    const absTop = (el) => el.getBoundingClientRect().top + scrollY;
+    // On touch WebKit keep the entire pinned scene on the same rendering clock.
+    const touchDevice = navigator.maxTouchPoints > 0 || /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const touchWebKit = touchDevice && /AppleWebKit/.test(navigator.userAgent)
+        && !/(?:Chrome|Chromium|Edg|OPR)\//.test(navigator.userAgent);
+    const timeline = !touchWebKit && 'ScrollTimeline' in window && 'rangeStart' in Animation.prototype
+        ? new ScrollTimeline({ source: document.scrollingElement, axis: 'y' }) : null;
+    const groups = new Map();
+    const active = new Set();
+    const visibleRanges = [];
+    let owner;
+    function add(el, start, end, at, points = [0, 1]) {
+        if (!el || end <= start)
+            return;
+        const keys = timeline ? stops(points).map(offset => ({ ...at(offset), offset })) : [];
+        if (!groups.has(owner))
+            groups.set(owner, []);
+        groups.get(owner).push({ el, start, end, at, keys });
     }
-    if(on && !timeline) renderFallback(scrollY);
-  }
-  function renderFallback(y       ){
-    for(const group of active)for(const t of groups.get(group) )Object.assign((t.el               ).style,t.at(clamp((y-t.start)/(t.end-t.start))));
-  }
-  // Only nearby sections need composited layers. Prime the next section before it enters.
-  const observer = new IntersectionObserver(entries=>{
-    for(const entry of entries) if(groups.has(entry.target))activate(entry.target,entry.isIntersecting);
-    updateSteps();
-  },{rootMargin:'125% 0px'});
-  const hero=one('.demo-hero'),cover=one('.demo-cover'),next=one                   ('.demo-next');
-  const messages=all('.demo-utterance'),dots=all('.demo-dots i'),grid=one('.demo-hero-grid');
-  const lastMessage=messages.length-1;
-  let heroRun=1,height=1,chatIndex=-1;
-  const chapters=all('.demo-chapter').map(node=>({
-    node,top:0,run:1,current:-1,buttons:all('button.demo-stop',node),
-    sheets:all('.demo-sheet',node).map(sheet=>{
-      const pile=one('.demo-pile',sheet),plate=one('.demo-plate',pile);
-      const mask=document.createElement('div'),counter=document.createElement('div'),stock=document.createElement('div');
-      mask.className='demo-print-window';counter.className='demo-print-counter';stock.className='demo-print-stock';
-      pile.append(mask);mask.append(counter);counter.append(stock);stock.append(plate);
-      return {sheet,pile,plate,mask,counter,content:one('.demo-word-content',sheet),words:one('.demo-words',sheet)};
-    })
-  }));
-  function layoutHero(){
-    grid.style.removeProperty('--art-room');
-    if(innerWidth>720)return;
-    const style=getComputedStyle(grid);
-    const separateRow=getComputedStyle(next).position!=='absolute';
-    const available=cover.clientHeight-one('.demo-mast').offsetHeight-one('.demo-foot').offsetHeight
-      -parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(separateRow?2:1)*parseFloat(style.rowGap)
-      -one('.demo-hero-type').offsetHeight-(separateRow?next.offsetHeight:0);
-    grid.style.setProperty('--art-room',Math.max(1,available*520/420)+'px');
-  }
-  function buildOpening(){
-    owner=hero;
-    heroRun=Math.max(1,hero.offsetHeight-height);
-    const heights=messages.map(el=>el.offsetHeight);
-    const bubble=(i       ,step       )=>{
-      const row=step>0?heights[step-1]*.84+10:0;
-      if(i===step)return [row,1,1];
-      if(i===step-1)return [0,.62,.84];
-      return i<step?[-heights[i]*.7,0,.8]:[row+heights[step]+10,0,.91];
-    };
-    messages.forEach((el,i)=>add(el,0,heroRun,p=>{
-      const phase=p*lastMessage,step=Math.min(Math.floor(phase),lastMessage-1),f=phase-step;
-      const a=bubble(i,step),b=bubble(i,step+1),blend=.55*f+.45*ease(f);
-      const mix=(j       )=>a[j]+(b[j]-a[j])*blend;
-      return {opacity:mix(1),transform:down(mix(0),0,mix(2))};
-    },span(0,1,24*lastMessage)));
-    for(const el of all('[data-depth]',hero)){
-      const depth=Number(el.dataset.depth);
-      add(el,0,heroRun,p=>({transform:down(depth*(p-.2),depth*.22*Math.sin(p*lastMessage))}),span(0,1,24));
-    }
-    for(const b of all('.demo-bridge')){
-      owner=b;
-      const mid=absTop(b)+b.offsetHeight/2-height/2;
-      const bridge=(sel       ,y       ,r=0)=>add(one(sel,b),mid-1.6*height,mid+1.6*height,p=>({transform:down((p-.5)*3.2*y,(p-.5)*3.2*r)}));
-      bridge('.demo-bridge-copy',-14);bridge('.demo-main-print',-42,8);bridge('.demo-mini-print',35,-14);
-    }
-    for(const c of chapters){
-      owner=c.node;c.top=absTop(c.node);c.run=c.node.offsetHeight-one('.demo-stage',c.node).offsetHeight;
-      const last=c.sheets.length-1,unit=c.run/(last+.22);
-      add(one('.demo-fill',c.node),c.top,c.top+last*unit,p=>({transform:'scaleX('+p+')'}));
-      c.sheets.forEach((s,i)=>{
-        // At the ends of a pinned chapter the original phase holds still.
-        const low=Math.max(-1,-i),high=Math.min(1,last+.22-i);
-        const start=c.top+(i+low)*unit,end=c.top+(i+high)*unit;
-        const curve=(el        ,at                   ,breaks         ,samples=32)=>{
-          const pts=[...span(low,high,samples),...breaks].map(d=>(d-low)/(high-low));
-          add(el,start,end,p=>at(low+p*(high-low)),pts);
-        };
-        const h=s.content.offsetHeight;
-        curve(s.content,d=>{const t=i===last?Math.min(d,0):d;return {transform:down(-t*(32+3.2*t*t*h))}},[0],96);
-        curve(s.words,d=>({opacity:1-ease((Math.abs(d)-.34)/.48)}),[-.82,-.34,.34,.82],72);
-        const bounds=s.content.getBoundingClientRect();
-        for(const mark of all('.demo-highlight',s.content)){
-          const thickness=parseFloat(getComputedStyle(mark).fontSize)*.27;
-          for(const box of mark.getClientRects()){
-            if(!box.width)continue;
-            const line=decoration('demo-ink-line');
-            Object.assign(line.style,{left:box.left-bounds.left+'px',top:box.top-bounds.top+(box.height-thickness)*.93+'px',width:box.width+'px',height:thickness+'px'});
-            s.content.append(line);
-            curve(line,d=>({transform:'scaleX('+ease((d+.35)/.55)+')'}),[-.35,.2],72);
-          }
+    function activate(group, on) {
+        if (on === active.has(group))
+            return;
+        if (on)
+            active.add(group);
+        else
+            active.delete(group);
+        for (const t of groups.get(group) || []) {
+            if (on && timeline)
+                t.animation = t.el.animate(t.keys, { timeline, rangeStart: t.start + 'px', rangeEnd: t.end + 'px', fill: 'both' });
+            else if (!on && t.animation) {
+                t.animation.cancel();
+                t.animation = undefined;
+            }
         }
-        const remaining=(d       )=>1-ease((d+.88)/.72);
-        curve(s.mask,d=>({transform:'translateY('+100*remaining(d)+'%)'}),[-.88,-.16],72);
-        curve(s.counter,d=>({transform:'translateY('+(-100*remaining(d))+'%)'}),[-.88,-.16],72);
-        curve(s.pile,d=>({opacity:1-ease((d-.62)/.36),transform:down(-d*28+remaining(d)*24,-d*2)}),[-.88,-.16,.62,.98],72);
-        curve(s.plate,d=>({transform:down(-d*8,-d*2)}),[],1);
-        curve(one('svg',s.plate),d=>({transform:down(-d*8,d*3,1+d*.035)}),[],1);
-      });
     }
-  }
-  function buildWorkbook(){
-    const stack=one('.layer-stack'),folders=all('.layer-folder',stack);
-    folders.forEach((el,i)=>el.style.setProperty('--depth',String(i)));
-    stack.classList.toggle('stacked',folders.every(el=>el.offsetHeight+height*.18+28<height));
-    for(const node of all('[data-travel],.layer-folder')){
-      owner=node;
-      const start=node.matches('.layer-folder') && stack.classList.contains('stacked')?node.offsetTop+absTop(stack):absTop(node);
-      const size=node.getBoundingClientRect().height,end=start+size,enter=start-height;
-      const run=Math.max(1,size-height);
-      const across=(sel       ,fn                   ,n=1)=>add(one(sel,node),enter,end,fn,span(0,1,n));
-      const pin=(el             ,fn                   ,n=1,breaks         =[])=>add(el,start,start+run,fn,[...span(0,1,n),...breaks]);
-      const day=one('.turn-page.day',node);
-      if(!day)across('.prose',p=>({transform:down(-(2*p-1)*13)}));
-      across('.mount',p=>({transform:pose((2*p-1)*11,-(2*p-1)*36,-4+(2*p-1)*7)}));
-      across('.seal',p=>({transform:pose(-(2*p-1)*12,(2*p-1)*28,(2*p-1)*16)}));
-      all('.flying-sheet',node).forEach((el,i)=>{
-        const x=[-108,97,24][i]*(innerWidth<=720?.67:1),y=[-43,-57,-94][i],r=[-31,29,11][i];
-        add(el,enter,end,p=>{
-          const toss=clamp((p*(height+size)-height)/run)*.84+p*.16-.18;
-          return {transform:pose(toss*x,toss*y,toss*r)};
-        },[0,height/(height+size),(height+run)/(height+size),1]);
-      });
-      across('.folder-cover svg',p=>({transform:down(0,-9+p*18)}));
-      if(day){
-        pin(day,p=>({clipPath:'circle('+clamp((p-.1)/.79)*156+'% at 50% 31%)'}),1,[.1,.89]);
-        pin(one('.night .prose',node),p=>({transform:down(-16*p),opacity:1-ease((p-.12)/.32)}),64,[.12,.44]);
-        pin(one('.day .prose',node),p=>({transform:down(20*(1-p)),opacity:ease((p-.42)/.34)}),64,[.42,.76]);
-        all('.orbit-icons i',node).forEach((el,i)=>pin(el,p=>({transform:pose((i-1.5)*(1-p)*18,Math.sin((p+.13*i)*Math.PI)*-25+(i%2?1:-1)*(1-p)*17,(i%2?1:-1)*(1-p)*27)}),32));
-      }
-      across('.cinema',p=>({transform:down(13-24*p,-1.6+2.6*p)}));
-      pin(one('.film-holes',node),p=>({transform:pose(p*94,0)}));
-      pin(one('.platform-desktop',node),p=>({transform:pose(-10*p,-12*p,-3+2*p,1.025-.085*p)}));
-      pin(one('.platform-phone',node),p=>({transform:pose(-17*p,34-53*p,6-11*p,.73+.36*p)}));
-      across('.cable-pulse',p=>({strokeDashoffset:String(18-p*455)}));
-      const first=one('#support-whatsapp-1',node),last=one('#support-whatsapp-2',node);
-      if(first&&last){
-        const spacing=Math.max(first.offsetHeight,last.offsetHeight)*.76+12;
-        pin(one('.portrait img',node),p=>({transform:pose(8-16*p,14-29*p,-2+3*p,.88+.18*p)}));
-        pin(first,p=>{const swap=ease((p-.17)/.66);return {transform:pose(0,-spacing*swap,0,1-.1*swap),opacity:1-ease((p-.25)/.28)}},64,[.17,.83,.25,.53]);
-        pin(last,p=>{const swap=ease((p-.17)/.66);return {transform:pose(0,spacing*(1-swap),0,.9+.1*swap),opacity:ease((p-.42)/.26)}},64,[.17,.83,.42,.68]);
-      }
-      pin(one('.receipt',node),p=>({transform:down(10-20*p,1.5-3*p)}));
-      all('.ticket-band',node).forEach((el,i)=>pin(el,p=>({transform:'scaleX('+ease(1-Math.abs(p*2.6-.26-i))+')'}),64,[(i+.26)/2.6]));
-      all('.course-facts li svg',node).forEach((el,i)=>add(el,enter,end,p=>({transform:down(Math.sin(p*Math.PI+i)*7,(i%2?1:-1)*(2*p-1)*14)}),span(0,1,24)));
+    function renderFallback(y) {
+        for (const group of visibleRanges) {
+            if (y + height * 1.25 < group.top || y - height * .25 > group.bottom)
+                continue;
+            for (const track of group.tracks) {
+                const p = clamp((y - track.start) / (track.end - track.start));
+                if (p === track.previous)
+                    continue;
+                track.previous = p;
+                Object.assign(track.el.style, track.at(p));
+            }
+        }
     }
-    owner=one('#signup');
-    const start=absTop(owner)-height;
-    add(one('.form-intro img'),start,start+height+owner.getBoundingClientRect().height,p=>({transform:down(16-p*40,-3+p*5)}));
-  }
-  const film=decoration('film-window');film.append(decoration('film-holes'));one('.cinema').append(film);
-  for(const row of all('.ticket dl>div'))row.append(decoration('ticket-band'));
-  function updateSteps(){
-    if(staticMode.matches)return;
-    const y=Math.max(0,scrollY),hide=y>0;
-    if(next.inert!==hide)next.inert=hide;
-    const index=Math.round(clamp(y/heroRun)*lastMessage);
-    if(index!==chatIndex){chatIndex=index;dots.forEach((dot,i)=>dot.classList.toggle('on',i===index))}
-    for(const c of chapters){
-      const phase=clamp((y-c.top)/c.run)*(c.sheets.length-1+.22),current=Math.min(c.sheets.length-1,Math.round(phase));
-      if(current!==c.current){
-        c.current=current;c.buttons.forEach((button,i)=>{
-          if(i===current)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
-          button.classList.toggle('visited',i<current);
+    // Only nearby sections need composited layers. Prime the next section before it enters.
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries)
+            if (groups.has(entry.target))
+                activate(entry.target, entry.isIntersecting);
+        updateSteps();
+    }, { rootMargin: '125% 0px' });
+    const hero = one('.demo-hero'), cover = one('.demo-cover'), next = one('.demo-next');
+    const messages = all('.demo-utterance'), dots = all('.demo-dots i'), grid = one('.demo-hero-grid');
+    const lastMessage = messages.length - 1;
+    let heroRun = 1, height = 1, chatIndex = -1;
+    const chapters = all('.demo-chapter').map(node => ({
+        node, top: 0, run: 1, current: -1, buttons: all('button.demo-stop', node),
+        sheets: all('.demo-sheet', node).map(sheet => {
+            const pile = one('.demo-pile', sheet), plate = one('.demo-plate', pile);
+            const mask = document.createElement('div'), counter = document.createElement('div'), stock = document.createElement('div');
+            mask.className = 'demo-print-window';
+            counter.className = 'demo-print-counter';
+            stock.className = 'demo-print-stock';
+            pile.append(mask);
+            mask.append(counter);
+            counter.append(stock);
+            stock.append(plate);
+            return { sheet, pile, plate, mask, counter, content: one('.demo-word-content', sheet), words: one('.demo-words', sheet) };
+        })
+    }));
+    function layoutHero() {
+        grid.style.removeProperty('--art-room');
+        if (innerWidth > 720)
+            return;
+        const style = getComputedStyle(grid);
+        const separateRow = getComputedStyle(next).position !== 'absolute';
+        const available = cover.clientHeight - one('.demo-mast').offsetHeight - one('.demo-foot').offsetHeight
+            - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - (separateRow ? 2 : 1) * parseFloat(style.rowGap)
+            - one('.demo-hero-type').offsetHeight - (separateRow ? next.offsetHeight : 0);
+        grid.style.setProperty('--art-room', Math.max(1, available * 520 / 420) + 'px');
+    }
+    // Measure the actual Hebrew line fragments once, before any scroll transforms.
+    // Fade complete lines where the old rolling caption window cut through glyphs.
+    function measureCaption(content, words) {
+        const bounds = content.getBoundingClientRect(), slot = words.getBoundingClientRect();
+        const rows = [];
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.textContent?.trim())
+                continue;
+            range.selectNodeContents(node);
+            for (const rect of range.getClientRects()) {
+                if (rect.width && rect.height)
+                    rows.push({ top: rect.top - bounds.top, bottom: rect.bottom - bounds.top });
+            }
+        }
+        rows.sort((a, b) => a.top - b.top);
+        const lines = [];
+        for (const row of rows) {
+            const prev = lines[lines.length - 1];
+            if (prev && row.top < (prev.top + prev.bottom) / 2)
+                prev.bottom = Math.max(prev.bottom, row.bottom);
+            else
+                lines.push(row);
+        }
+        // Keep a little of the gap around the slot so a complete line can finish fading.
+        const top = Math.min(slot.top - bounds.top, lines[0]?.top ?? 0) - 12;
+        const bottom = Math.max(slot.bottom - bounds.top, lines.at(-1)?.bottom ?? 0) + 12;
+        return (dy) => {
+            if (!lines.length || dy === 0)
+                return 'none';
+            const alpha = lines.map(line => clamp(Math.min(line.top + dy - top, bottom - line.bottom - dy) / 12));
+            if (alpha.every(a => a === 1))
+                return 'none';
+            return 'linear-gradient(to bottom,' + lines.map((line, i) => {
+                const start = i ? (lines[i - 1].bottom + line.top) / 2 : 0;
+                const end = i + 1 < lines.length ? (line.bottom + lines[i + 1].top) / 2 : bounds.height;
+                return 'rgba(0,0,0,' + alpha[i].toFixed(3) + ') ' + start + 'px ' + end + 'px';
+            }).join(',') + ')';
+        };
+    }
+    function buildOpening() {
+        owner = hero;
+        heroRun = Math.max(1, hero.offsetHeight - height);
+        const heights = messages.map(el => el.offsetHeight);
+        const bubble = (i, step) => {
+            const row = step > 0 ? heights[step - 1] * .84 + 10 : 0;
+            if (i === step)
+                return [row, 1, 1];
+            if (i === step - 1)
+                return [0, .62, .84];
+            return i < step ? [-heights[i] * .7, 0, .8] : [row + heights[step] + 10, 0, .91];
+        };
+        messages.forEach((el, i) => add(el, 0, heroRun, p => {
+            const phase = p * lastMessage, step = Math.min(Math.floor(phase), lastMessage - 1), f = phase - step;
+            const a = bubble(i, step), b = bubble(i, step + 1), blend = .55 * f + .45 * ease(f);
+            const mix = (j) => a[j] + (b[j] - a[j]) * blend;
+            return { opacity: mix(1), transform: down(mix(0), 0, mix(2)) };
+        }, span(0, 1, 24 * lastMessage)));
+        for (const el of all('[data-depth]', hero)) {
+            const depth = Number(el.dataset.depth);
+            add(el, 0, heroRun, p => ({ transform: down(depth * (p - .2), depth * .22 * Math.sin(p * lastMessage)) }), span(0, 1, 24));
+        }
+        for (const b of all('.demo-bridge')) {
+            owner = b;
+            const mid = absTop(b) + b.offsetHeight / 2 - height / 2;
+            const bridge = (sel, y, r = 0) => add(one(sel, b), mid - 1.6 * height, mid + 1.6 * height, p => ({ transform: down((p - .5) * 3.2 * y, (p - .5) * 3.2 * r) }));
+            bridge('.demo-bridge-copy', -14);
+            bridge('.demo-main-print', -42, 8);
+            bridge('.demo-mini-print', 35, -14);
+        }
+        for (const c of chapters) {
+            owner = c.node;
+            c.top = absTop(c.node);
+            c.run = c.node.offsetHeight - one('.demo-stage', c.node).offsetHeight;
+            const last = c.sheets.length - 1, unit = c.run / (last + .22);
+            add(one('.demo-fill', c.node), c.top, c.top + last * unit, p => ({ transform: 'scaleX(' + p + ')' }));
+            c.sheets.forEach((s, i) => {
+                // At the ends of a pinned chapter the original phase holds still.
+                const low = Math.max(-1, -i), high = Math.min(1, last + .22 - i);
+                const start = c.top + (i + low) * unit, end = c.top + (i + high) * unit;
+                const curve = (el, at, breaks, samples = 32) => {
+                    const pts = timeline ? [...span(low, high, samples), ...breaks].map(d => (d - low) / (high - low)) : [];
+                    add(el, start, end, p => at(low + p * (high - low)), pts);
+                };
+                const h = s.content.offsetHeight;
+                const mask = touchWebKit && innerWidth <= 720 ? measureCaption(s.content, s.words) : null;
+                if (mask)
+                    s.words.style.overflow = 'visible';
+                curve(s.content, (d) => {
+                    const t = i === last ? Math.min(d, 0) : d;
+                    const dy = -t * (32 + 3.2 * t * t * h);
+                    return mask ? { transform: down(dy), maskImage: mask(dy) } : { transform: down(dy) };
+                }, [0], 96);
+                curve(s.words, d => ({ opacity: 1 - ease((Math.abs(d) - .34) / .48) }), [-.82, -.34, .34, .82], 72);
+                const bounds = s.content.getBoundingClientRect();
+                for (const mark of all('.demo-highlight', s.content)) {
+                    const thickness = parseFloat(getComputedStyle(mark).fontSize) * .27;
+                    for (const box of mark.getClientRects()) {
+                        if (!box.width)
+                            continue;
+                        const line = decoration('demo-ink-line');
+                        Object.assign(line.style, { left: box.left - bounds.left + 'px', top: box.top - bounds.top + (box.height - thickness) * .93 + 'px', width: box.width + 'px', height: thickness + 'px' });
+                        s.content.append(line);
+                        curve(line, d => ({ transform: 'scaleX(' + ease((d + .35) / .55) + ')' }), [-.35, .2], 72);
+                    }
+                }
+                const remaining = (d) => 1 - ease((d + .88) / .72);
+                curve(s.mask, d => ({ transform: 'translateY(' + 100 * remaining(d) + '%)' }), [-.88, -.16], 72);
+                curve(s.counter, d => ({ transform: 'translateY(' + (-100 * remaining(d)) + '%)' }), [-.88, -.16], 72);
+                curve(s.pile, d => ({ opacity: 1 - ease((d - .62) / .36), transform: down(-d * 28 + remaining(d) * 24, -d * 2) }), [-.88, -.16, .62, .98], 72);
+                curve(s.plate, d => ({ transform: down(-d * 8, -d * 2) }), [], 1);
+                curve(one('svg', s.plate), d => ({ transform: down(-d * 8, d * 3, 1 + d * .035) }), [], 1);
+            });
+        }
+    }
+    function buildWorkbook() {
+        const stack = one('.layer-stack'), folders = all('.layer-folder', stack);
+        folders.forEach((el, i) => el.style.setProperty('--depth', String(i)));
+        stack.classList.toggle('stacked', folders.every(el => el.offsetHeight + height * .18 + 28 < height));
+        for (const node of all('[data-travel],.layer-folder')) {
+            owner = node;
+            const start = node.matches('.layer-folder') && stack.classList.contains('stacked') ? node.offsetTop + absTop(stack) : absTop(node);
+            const size = node.getBoundingClientRect().height, end = start + size, enter = start - height;
+            const run = Math.max(1, size - height);
+            const across = (sel, fn, n = 1) => add(one(sel, node), enter, end, fn, span(0, 1, n));
+            const pin = (el, fn, n = 1, breaks = []) => add(el, start, start + run, fn, [...span(0, 1, n), ...breaks]);
+            const day = one('.turn-page.day', node);
+            if (!day)
+                across('.prose', p => ({ transform: down(-(2 * p - 1) * 13) }));
+            across('.mount', p => ({ transform: pose((2 * p - 1) * 11, -(2 * p - 1) * 36, -4 + (2 * p - 1) * 7) }));
+            across('.seal', p => ({ transform: pose(-(2 * p - 1) * 12, (2 * p - 1) * 28, (2 * p - 1) * 16) }));
+            all('.flying-sheet', node).forEach((el, i) => {
+                const x = [-108, 97, 24][i] * (innerWidth <= 720 ? .67 : 1), y = [-43, -57, -94][i], r = [-31, 29, 11][i];
+                add(el, enter, end, p => {
+                    const toss = clamp((p * (height + size) - height) / run) * .84 + p * .16 - .18;
+                    return { transform: pose(toss * x, toss * y, toss * r) };
+                }, [0, height / (height + size), (height + run) / (height + size), 1]);
+            });
+            across('.folder-cover svg', p => ({ transform: down(0, -9 + p * 18) }));
+            if (day) {
+                pin(day, p => ({ clipPath: 'circle(' + clamp((p - .1) / .79) * 156 + '% at 50% 31%)' }), 1, [.1, .89]);
+                pin(one('.night .prose', node), p => ({ transform: down(-16 * p), opacity: 1 - ease((p - .12) / .32) }), 64, [.12, .44]);
+                pin(one('.day .prose', node), p => ({ transform: down(20 * (1 - p)), opacity: ease((p - .42) / .34) }), 64, [.42, .76]);
+                all('.orbit-icons i', node).forEach((el, i) => pin(el, p => ({ transform: pose((i - 1.5) * (1 - p) * 18, Math.sin((p + .13 * i) * Math.PI) * -25 + (i % 2 ? 1 : -1) * (1 - p) * 17, (i % 2 ? 1 : -1) * (1 - p) * 27) }), 32));
+            }
+            across('.cinema', p => ({ transform: down(13 - 24 * p, -1.6 + 2.6 * p) }));
+            pin(one('.film-holes', node), p => ({ transform: pose(p * 94, 0) }));
+            pin(one('.platform-desktop', node), p => ({ transform: pose(-10 * p, -12 * p, -3 + 2 * p, 1.025 - .085 * p) }));
+            pin(one('.platform-phone', node), p => ({ transform: pose(-17 * p, 34 - 53 * p, 6 - 11 * p, .73 + .36 * p) }));
+            across('.cable-pulse', p => ({ strokeDashoffset: String(18 - p * 455) }));
+            const first = one('#support-whatsapp-1', node), last = one('#support-whatsapp-2', node);
+            if (first && last) {
+                const spacing = Math.max(first.offsetHeight, last.offsetHeight) * .76 + 12;
+                pin(one('.portrait img', node), p => ({ transform: pose(8 - 16 * p, 14 - 29 * p, -2 + 3 * p, .88 + .18 * p) }));
+                pin(first, p => { const swap = ease((p - .17) / .66); return { transform: pose(0, -spacing * swap, 0, 1 - .1 * swap), opacity: 1 - ease((p - .25) / .28) }; }, 64, [.17, .83, .25, .53]);
+                pin(last, p => { const swap = ease((p - .17) / .66); return { transform: pose(0, spacing * (1 - swap), 0, .9 + .1 * swap), opacity: ease((p - .42) / .26) }; }, 64, [.17, .83, .42, .68]);
+            }
+            pin(one('.receipt', node), p => ({ transform: down(10 - 20 * p, 1.5 - 3 * p) }));
+            all('.ticket-band', node).forEach((el, i) => pin(el, p => ({ transform: 'scaleX(' + ease(1 - Math.abs(p * 2.6 - .26 - i)) + ')' }), 64, [(i + .26) / 2.6]));
+            all('.course-facts li svg', node).forEach((el, i) => add(el, enter, end, p => ({ transform: down(Math.sin(p * Math.PI + i) * 7, (i % 2 ? 1 : -1) * (2 * p - 1) * 14) }), span(0, 1, 24)));
+        }
+        owner = one('#signup');
+        const start = absTop(owner) - height;
+        add(one('.form-intro img'), start, start + height + owner.getBoundingClientRect().height, p => ({ transform: down(16 - p * 40, -3 + p * 5) }));
+    }
+    const film = decoration('film-window');
+    film.append(decoration('film-holes'));
+    one('.cinema').append(film);
+    for (const row of all('.ticket dl>div'))
+        row.append(decoration('ticket-band'));
+    function updateSteps(y = Math.max(0, scrollY)) {
+        if (staticMode.matches)
+            return;
+        const hide = y > 0;
+        if (next.inert !== hide)
+            next.inert = hide;
+        const index = Math.round(clamp(y / heroRun) * lastMessage);
+        if (index !== chatIndex) {
+            chatIndex = index;
+            dots.forEach((dot, i) => dot.classList.toggle('on', i === index));
+        }
+        for (const c of chapters) {
+            const phase = clamp((y - c.top) / c.run) * (c.sheets.length - 1 + .22), current = Math.min(c.sheets.length - 1, Math.round(phase));
+            if (current !== c.current) {
+                c.current = current;
+                c.buttons.forEach((button, i) => {
+                    if (i === current)
+                        button.setAttribute('aria-current', 'step');
+                    else
+                        button.removeAttribute('aria-current');
+                    button.classList.toggle('visited', i < current);
+                });
+            }
+            c.sheets.forEach(({ sheet }, i) => {
+                const hidden = String(Math.abs(phase - i) >= 1);
+                if (sheet.getAttribute('aria-hidden') !== hidden)
+                    sheet.setAttribute('aria-hidden', hidden);
+            });
+        }
+        if (!timeline)
+            renderFallback(y);
+    }
+    // Crossing one of these document positions is the only time navigation or
+    // accessibility state changes. The browser samples continuous motion itself.
+    const thresholds = decoration('scroll-thresholds');
+    Object.assign(thresholds.style, { position: 'absolute', top: '0', left: '0', width: '1px', height: '0', pointerEvents: 'none' });
+    document.body.append(thresholds);
+    const crossing = new IntersectionObserver(() => updateSteps(), { threshold: [0, 1] });
+    function observeSteps() {
+        const at = [0, ...messages.slice(1).map((_, i) => heroRun * (i + .5) / lastMessage)];
+        for (const c of chapters) {
+            const unit = c.run / (c.sheets.length - 1 + .22);
+            for (let step = 0; step < c.sheets.length; step++)
+                at.push(c.top + step * unit, c.top + (step + .5) * unit);
+        }
+        const origin = absTop(thresholds);
+        for (const y of at) {
+            const marker = document.createElement('i');
+            Object.assign(marker.style, { position: 'absolute', top: (y - origin) + 'px', width: '1px', height: '1px' });
+            thresholds.append(marker);
+            crossing.observe(marker);
+        }
+    }
+    function measure() {
+        observer.disconnect();
+        crossing.disconnect();
+        thresholds.replaceChildren();
+        for (const group of [...active])
+            activate(group, false);
+        if (!timeline)
+            for (const tracks of groups.values())
+                for (const t of tracks) {
+                    for (const key of Object.keys(t.at(0)))
+                        t.el.style.removeProperty(key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()));
+                }
+        groups.clear();
+        visibleRanges.length = 0;
+        for (const c of chapters)
+            for (const s of c.sheets)
+                s.words.style.removeProperty('overflow');
+        for (const line of all('.demo-ink-line'))
+            line.remove();
+        root.classList.toggle('motion', !staticMode.matches);
+        if (staticMode.matches) {
+            one('.layer-stack').classList.remove('stacked');
+            for (const c of chapters)
+                for (const s of c.sheets)
+                    s.sheet.removeAttribute('aria-hidden');
+            next.inert = false;
+            return;
+        }
+        layoutHero();
+        height = cover.offsetHeight;
+        buildOpening();
+        buildWorkbook();
+        if (timeline)
+            observeSteps();
+        for (const group of groups.keys()) {
+            const rect = group.getBoundingClientRect();
+            if (timeline) {
+                activate(group, rect.bottom > -height * 1.25 && rect.top < height * 2.25);
+                observer.observe(group);
+            }
+            else {
+                // A stacked folder remains painted until the end of its sticky container.
+                const stack = group.closest('.layer-stack.stacked');
+                const bounds = stack ? stack.getBoundingClientRect() : rect;
+                visibleRanges.push({ top: bounds.top + scrollY, bottom: bounds.bottom + scrollY, tracks: groups.get(group) });
+            }
+        }
+        updateSteps();
+    }
+    next.addEventListener('click', event => {
+        if (chatIndex === lastMessage)
+            return;
+        event.preventDefault();
+        const target = Math.min(lastMessage, chatIndex + 1);
+        scrollTo(0, heroRun * target / lastMessage);
+        if (event.detail === 0) {
+            messages[target].tabIndex = -1;
+            messages[target].focus({ preventScroll: true });
+        }
+    });
+    for (const c of chapters)
+        c.buttons.forEach((el, i) => el.addEventListener('click', () => scrollTo(0, c.top + c.run * i / (c.sheets.length - 1 + .22))));
+    // The address bar changes the visual viewport. Only a change in the page's
+    // layout boxes (including the 100svh cover) changes the scroll choreography.
+    const layoutBoxes = [cover, ...all('.opening,.workbook,#signup')];
+    const layoutKey = () => [root.clientWidth, staticMode.matches, ...layoutBoxes.map(el => el.offsetHeight)].join('/');
+    let geometry = '', layoutFrame = 0, scrollFrame = 0, forceLayout = false;
+    function scheduleMeasure(force = false) {
+        forceLayout ||= force;
+        if (layoutFrame)
+            return;
+        layoutFrame = requestAnimationFrame(() => {
+            layoutFrame = 0;
+            if (forceLayout || layoutKey() !== geometry) {
+                measure();
+                geometry = layoutKey();
+            }
+            forceLayout = false;
         });
-      }
-      c.sheets.forEach(({sheet},i)=>{
-        const hidden=String(Math.abs(phase-i)>=1);
-        if(sheet.getAttribute('aria-hidden')!==hidden)sheet.setAttribute('aria-hidden',hidden);
-      });
     }
-    if(!timeline)renderFallback(y);
-  }
-  // Crossing one of these document positions is the only time navigation or
-  // accessibility state changes. The browser samples continuous motion itself.
-  const thresholds=decoration('scroll-thresholds');
-  Object.assign(thresholds.style,{position:'absolute',top:'0',left:'0',width:'1px',height:'0',pointerEvents:'none'});
-  document.body.append(thresholds);
-  const crossing=new IntersectionObserver(updateSteps,{threshold:[0,1]});
-  function observeSteps(){
-    const at=[0,...messages.slice(1).map((_,i)=>heroRun*(i+.5)/lastMessage)];
-    for(const c of chapters){
-      const unit=c.run/(c.sheets.length-1+.22);
-      for(let step=0;step<c.sheets.length;step++)at.push(c.top+step*unit,c.top+(step+.5)*unit);
+    function scheduleScroll() {
+        if (scrollFrame || staticMode.matches)
+            return;
+        scrollFrame = requestAnimationFrame(() => {
+            scrollFrame = 0;
+            updateSteps(Math.max(0, scrollY));
+        });
     }
-    const origin=absTop(thresholds);
-    for(const y of at){
-      const marker=document.createElement('i');
-      Object.assign(marker.style,{position:'absolute',top:(y-origin)+'px',width:'1px',height:'1px'});
-      thresholds.append(marker);crossing.observe(marker);
+    if (!timeline)
+        addEventListener('scroll', scheduleScroll, { passive: true });
+    if ('ResizeObserver' in window) {
+        const resize = new ResizeObserver(() => scheduleMeasure());
+        layoutBoxes.forEach(el => resize.observe(el));
     }
-  }
-  function measure(){
-    observer.disconnect();crossing.disconnect();thresholds.replaceChildren();
-    for(const group of [...active])activate(group,false);
-    if(!timeline)for(const tracks of groups.values())for(const t of tracks){
-      for(const key of Object.keys(t.at(0))) (t.el               ).style.removeProperty(key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()));
-    }
-    groups.clear();
-    for(const line of all('.demo-ink-line'))line.remove();
-    root.classList.toggle('motion',!staticMode.matches);
-    if(staticMode.matches){
-      one('.layer-stack').classList.remove('stacked');
-      for(const c of chapters)for(const s of c.sheets)s.sheet.removeAttribute('aria-hidden');
-      next.inert=false;return;
-    }
-    layoutHero();height=cover.offsetHeight;
-    buildOpening();buildWorkbook();if(timeline)observeSteps();
-    for(const group of groups.keys()){
-      const rect=group.getBoundingClientRect();
-      activate(group,rect.bottom>-height*1.25 && rect.top<height*2.25);
-      observer.observe(group);
-    }
-    updateSteps();
-  }
-  next.addEventListener('click',event=>{
-    if(chatIndex===lastMessage)return;
-    event.preventDefault();
-    const target=Math.min(lastMessage,chatIndex+1);
-    scrollTo(0,heroRun*target/lastMessage);
-    if(event.detail===0){messages[target].tabIndex=-1;messages[target].focus({preventScroll:true})}
-  });
-  for(const c of chapters)c.buttons.forEach((el,i)=>el.addEventListener('click',()=>scrollTo(0,c.top+c.run*i/(c.sheets.length-1+.22))));
-  let frame=0;
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure()})};
-  if(!timeline)addEventListener('scroll',updateSteps,{passive:true});
-  addEventListener('resize',schedule);addEventListener('pageshow',schedule);
-  staticMode.addEventListener('change',schedule);
-  if('ResizeObserver' in window){
-    const resize=new ResizeObserver(schedule);
-    for(const el of all('.opening,.workbook,#signup'))resize.observe(el);
-  }
-  measure();document.fonts.ready.then(schedule);
+    else
+        addEventListener('resize', () => scheduleMeasure());
+    staticMode.addEventListener('change', () => scheduleMeasure(true));
+    addEventListener('pageshow', () => { scheduleMeasure(); if (!timeline)
+        scheduleScroll(); });
+    measure();
+    geometry = layoutKey();
+    if (document.fonts.status === 'loading')
+        document.fonts.ready.then(() => scheduleMeasure(true));
 })();
 </script>
 <script>(()=>{const reduced=matchMedia("(prefers-reduced-motion:reduce)");const stack=document.querySelector(".layer-stack");
