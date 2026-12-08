@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>video test 2</title>
+<style>
+body{font:15px/1.35 -apple-system,system-ui,sans-serif;margin:10px;background:#fff;color:#111}
+h2{font-size:15px;margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block;border:0}
+.s{font:11px/1.3 ui-monospace,monospace;background:#f3f3f3;padding:4px;white-space:pre-wrap;word-break:break-all}
+.ok{background:#d8f5dc}.bad{background:#ffd9d9}
+.vf{aspect-ratio:16/9;border-radius:18px;background:#06281f;display:grid;place-items:center;position:relative;overflow:hidden}
+.vf .st{position:relative;inline-size:100%;display:flex}
+.vf video{border-radius:inherit;object-fit:contain;height:100%}
+</style></head><body>
+<p>No need to press play. Wait 5 seconds and send one screenshot (two if it doesn't fit).</p>
+<div class="grid" id="g"></div>
+<script>
+var SRC="media/11-s2-prep-record-yours-he.mp4?v=ios2",POSTER="media/11-s2-prep-record-yours-poster.jpg";
+var HE={lang:"he",label:"Hebrew",src:"media/11-s2-prep-record-yours-he.vtt"},EN={lang:"en",label:"English",src:"media/11-s2-prep-record-yours-en.vtt"};
+function mk(tracks,order,cc,frame){
+ var v=document.createElement("video");v.controls=true;v.setAttribute("playsinline","");v.preload="metadata";v.poster=POSTER;
+ function add(){tracks.forEach(function(t){var k=document.createElement("track");k.kind="captions";k.srclang=t.lang;k.label=t.label;k.src=t.src;if(t.lang==="en")k.default=true;v.appendChild(k);});}
+ function ccf(){for(var i=0;i<v.textTracks.length;i++){var tt=v.textTracks[i];tt.mode=(tt.language==="en")?"showing":"disabled";}}
+ return {v:v,run:function(host){
+  if(order==="srcFirst"){v.src=SRC;add();host.appendChild(v);if(cc==="now")ccf();else if(cc==="meta")v.addEventListener("loadedmetadata",ccf);}
+  else{add();host.appendChild(v);if(cc==="meta")v.addEventListener("loadedmetadata",ccf);if(cc==="now")ccf();v.src=SRC;}
+ }};
+}
+var CASES=[
+ ["1 OLD demo: he+en, src first, captions on now",[HE,EN],"srcFirst","now"],
+ ["2 NEW fix: he+en, src last, captions on load",[HE,EN],"srcLast","meta"],
+ ["3 he+en, src first, no caption switching",[HE,EN],"srcFirst","none"],
+ ["4 en only, src first, captions on now",[EN],"srcFirst","now"],
+ ["5 he only, src first, no switching",[HE],"srcFirst","none"],
+ ["6 NEW fix inside demo-like rounded box",[HE,EN],"srcLast","meta","frame"],
+ ["7 no captions at all",[],"srcFirst","none"]
+];
+var g=document.getElementById("g");
+CASES.forEach(function(c){
+ var cell=document.createElement("div"),h=document.createElement("h2"),s=document.createElement("div");s.className="s";h.textContent=c[0];cell.appendChild(h);
+ var host=cell;if(c[4]){var vf=document.createElement("span");vf.className="vf";var st=document.createElement("span");st.className="st";vf.appendChild(st);cell.appendChild(vf);host=st;}
+ cell.appendChild(s);g.appendChild(cell);
+ var m=mk(c[1],c[2],c[3]),v=m.v,L=[];
+ function put(e){if(e)L.push(e);var bad=!!v.error;s.className="s "+(bad?"bad":(v.readyState>=1?"ok":""));
+  s.textContent=(bad?"FAIL ":v.readyState>=1?"OK ":"... ")+L.join(" ")+"\nrs="+v.readyState+" ns="+v.networkState+" err="+(v.error?v.error.code:"none");}
+ ["loadstart","loadedmetadata","canplay","error","emptied","abort"].forEach(function(e){v.addEventListener(e,function(){put(e);});});
+ m.run(host);put("");
+ [].forEach.call(v.querySelectorAll("track"),function(k){k.addEventListener("error",function(){put("trackErr:"+k.srclang);});k.addEventListener("load",function(){put("trackOk:"+k.srclang);});});
+ setTimeout(function(){put("");},5000);
+});
+</script>
+</body></html>
