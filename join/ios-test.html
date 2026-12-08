@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>video test</title>
+<style>
+body{font:16px/1.4 -apple-system,system-ui,sans-serif;margin:12px;background:#fff;color:#111}
+h2{font-size:18px;margin:22px 0 6px}
+video,iframe{width:100%;max-width:420px;aspect-ratio:16/9;background:#000;display:block;border:0}
+.s{font:13px/1.35 ui-monospace,monospace;background:#f3f3f3;padding:6px;margin-top:4px;white-space:pre-wrap}
+.box{width:420px;max-width:100%;height:240px;overflow:hidden;position:relative}
+.box iframe{position:absolute;top:0;left:0;width:390px;height:220px;transform:scale(1.0077);transform-origin:0 0}
+</style></head><body>
+<p>Press play on each one. Then send one screenshot of the whole page (scroll, more than one if needed).</p>
+<p id="ua" class="s"></p>
+
+<h2>1 · plain video, new file</h2>
+<video id="v1" controls playsinline preload="metadata" poster="media/43-s4-class-renovator-poster.jpg" src="media/43-s4-class-renovator-he.mp4?v=ios2"></video><div class="s" id="s1"></div>
+
+<h2>2 · plain video + captions</h2>
+<video id="v2" controls playsinline preload="metadata" poster="media/11-s2-prep-record-yours-poster.jpg" src="media/11-s2-prep-record-yours-he.mp4?v=ios2">
+<track kind="captions" srclang="en" label="English" src="media/11-s2-prep-record-yours-en.vtt" default></video><div class="s" id="s2"></div>
+
+<h2>3 · video made by script (like the demo)</h2>
+<div id="slot3"></div><div class="s" id="s3"></div>
+
+<h2>4 · video inside a frame</h2>
+<iframe src="ios-test-frame.html?n=4"></iframe>
+
+<h2>5 · video inside a scaled frame (like the demo)</h2>
+<div class="box"><iframe src="ios-test-frame.html?n=5"></iframe></div>
+
+<h2>6 · the demo page itself</h2>
+<p><a href="platform-demo-en.html">open the platform demo directly</a> (go to Session 4 → Class 1 → play)</p>
+
+<script>
+document.getElementById("ua").textContent=navigator.userAgent;
+function watch(v,out){
+ var log=[];function put(x){log.push(x);out.textContent=log.join("\n")+"\nreadyState="+v.readyState+" networkState="+v.networkState+" error="+(v.error?v.error.code+" "+(v.error.message||""):"none");}
+ ["loadstart","loadedmetadata","loadeddata","canplay","playing","stalled","suspend","abort","error","emptied"].forEach(function(e){v.addEventListener(e,function(){put(e);});});
+ v.addEventListener("error",function(){put("ERROR code "+(v.error&&v.error.code));},true);
+ put("ready; canPlayType h264="+v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'));
+}
+watch(document.getElementById("v1"),document.getElementById("s1"));
+watch(document.getElementById("v2"),document.getElementById("s2"));
+var v=document.createElement("video");v.controls=true;v.setAttribute("playsinline","");v.preload="metadata";
+v.poster="media/43-s4-class-renovator-poster.jpg";v.src="media/43-s4-class-renovator-he.mp4?v=ios2";
+document.getElementById("slot3").appendChild(v);watch(v,document.getElementById("s3"));
+</script>
+</body></html>
