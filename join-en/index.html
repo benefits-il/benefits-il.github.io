@@ -518,13 +518,14 @@ html[lang=en] .workbook .prose h2{font-size:clamp(1.9rem,3vw,2.9rem)}
 html[lang=en] :is(h1,h2,h3,h4,.demo-headline,.demo-caption,.demo-utterance,.chain-heading,.folder-cover,.footer-row p,.brand-mark){letter-spacing:-.012em!important;word-spacing:normal!important}
 html[lang=en] .demo-brand{letter-spacing:-.03em!important}
 </style><!--bdemo:end--><!--bdemo:start--><style>
-#how-1a h2 .solo-em{position:relative;font-style:normal;color:inherit;background:var(--sun);padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:help;outline:none}
+#how-1a h2{position:relative}
+#how-1a h2 .solo-em{position:static;text-decoration:underline dotted;text-decoration-thickness:.09em;text-underline-offset:.16em;text-decoration-skip-ink:none;font-style:normal;color:inherit;background:var(--sun);padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:help;outline:none}
 #how-1a h2 .solo-em sup{font-size:.55em;line-height:0;vertical-align:.55em;margin-inline-start:.06em}
 #how-1a h2 .solo-em:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.solo-tip{position:absolute;z-index:6;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);width:max-content;max-width:min(34ch,calc(100vw - 48px));
+.solo-tip{position:absolute;z-index:6;top:calc(100% + 10px);inset-inline-start:0;transform:translateY(-4px);width:min(100%,34rem);
  font:500 clamp(1rem,1.2vw,1.15rem)/1.5 var(--text);letter-spacing:normal;word-spacing:normal;text-align:start;white-space:normal;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;
  box-shadow:3px 4px 0 var(--ink);padding:.75em 1em;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s;cursor:auto}
-.solo-em:hover .solo-tip,.solo-em:focus-within .solo-tip,.solo-em.open .solo-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.solo-em:hover .solo-tip,.solo-em:focus-within .solo-tip,.solo-em.open .solo-tip{opacity:1;visibility:visible;transform:none}
 @media (prefers-reduced-motion:reduce){.solo-tip{transition:none}}
 </style><!--bdemo:end--></head><body><!--bdemo:start--><nav class="bdemo-lang" aria-label="Language"><a href="/join/" lang="he" dir="rtl">עברית</a><a href="/join-en/" lang="en" aria-current="page">English</a></nav><!--bdemo:end-->
 <svg aria-hidden="true" class="library" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>

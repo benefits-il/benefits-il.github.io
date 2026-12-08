@@ -508,13 +508,14 @@ html[dir=rtl] #fullName:placeholder-shown{direction:rtl;text-align:right}
 .bdemo-lang a:focus-visible{outline:3px solid #1469d4;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.bdemo-live{animation:none}.bdemo-btn{transition:none}}
 </style><!--bdemo:end--><!--bdemo:start--><style>
-#how-1a h2 .solo-em{position:relative;font-style:normal;color:inherit;background:var(--sun);padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:help;outline:none}
+#how-1a h2{position:relative}
+#how-1a h2 .solo-em{position:static;text-decoration:underline dotted;text-decoration-thickness:.09em;text-underline-offset:.16em;text-decoration-skip-ink:none;font-style:normal;color:inherit;background:var(--sun);padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:help;outline:none}
 #how-1a h2 .solo-em sup{font-size:.55em;line-height:0;vertical-align:.55em;margin-inline-start:.06em}
 #how-1a h2 .solo-em:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.solo-tip{position:absolute;z-index:6;top:calc(100% + 12px);left:50%;transform:translate(-50%,-4px);width:max-content;max-width:min(34ch,calc(100vw - 48px));
+.solo-tip{position:absolute;z-index:6;top:calc(100% + 10px);inset-inline-start:0;transform:translateY(-4px);width:min(100%,34rem);
  font:500 clamp(1rem,1.2vw,1.15rem)/1.5 var(--text);letter-spacing:normal;word-spacing:normal;text-align:start;white-space:normal;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;
  box-shadow:3px 4px 0 var(--ink);padding:.75em 1em;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s;cursor:auto}
-.solo-em:hover .solo-tip,.solo-em:focus-within .solo-tip,.solo-em.open .solo-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.solo-em:hover .solo-tip,.solo-em:focus-within .solo-tip,.solo-em.open .solo-tip{opacity:1;visibility:visible;transform:none}
 @media (prefers-reduced-motion:reduce){.solo-tip{transition:none}}
 </style><!--bdemo:end--></head><body><!--bdemo:start--><nav class="bdemo-lang" aria-label="שפה"><a href="/join/" lang="he" dir="rtl" aria-current="page">עברית</a><a href="/join-en/" lang="en">English</a></nav><!--bdemo:end-->
 <svg aria-hidden="true" class="library" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
