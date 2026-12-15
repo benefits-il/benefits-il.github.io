@@ -11,18 +11,26 @@
 // Page views, plus only the named events below. Every event name starts with "site-" and every
 // property has a fixed list of values; anything else is refused. The page an event happened on
 // comes from the event's own path, so no event carries a page name.
-// 15.12.2026 (Ben: "know, for everything I publish, how many used it"):
-//   site-download  - a file download button was pressed (which file, from a fixed list).
-//   site-arrive    - the visit came with ?s= or ?utm_source= naming a network from the list; the
-//                    query string itself never leaves (data-exclude-search), only this one word.
-//   site-copy-link - the guide's "copy link" button (a phone visitor sending it to the computer).
+// 15.12.2026 (Ben: "know, for everything I publish, how many used it"). The pages under
+// benefits-il.dev/<repo>/ (pages-gallery, benefits-library, agent-names, benefits-toolkit,
+// bmad-install-guide, composio-ideas) load this same file from the site root.
+//   site-arrive    - the visit came with ?s= or ?utm_source= naming a network from the list; this
+//                    file sends it by itself on load. The query string never leaves, only this word.
+//   site-download  - a file download button was pressed (which file).
+//   site-copy-link - a guide's "copy link" button (a phone visitor sending it to the computer).
 //   site-step-done - a guide step was ticked as done (which step number).
+//   site-copy      - something was copied: a prompt, a name, a command, an idea (which kind only).
+//   site-open      - the page's main way onward was pressed (which kind only).
+//   site-join-sent - the course sign-up form was sent. The answers go to Ben, never to Umami.
 const SITE_SOURCES = ['instagram', 'tiktok', 'facebook', 'youtube', 'linkedin', 'threads', 'x', 'whatsapp', 'mail'];
 const ALLOWED_SITE_EVENTS = {
-    'site-download': { file: ['whatsapp-plugin'] },
     'site-arrive': { source: SITE_SOURCES },
+    'site-download': { file: ['whatsapp-plugin'] },
     'site-copy-link': {},
-    'site-step-done': { step: ['1', '2', '3', '4'] }
+    'site-step-done': { step: ['1', '2', '3', '4'] },
+    'site-copy': { what: ['prompt', 'name', 'command', 'idea'] },
+    'site-open': { what: ['gallery-page', 'library-item', 'marketplace', 'platform'] },
+    'site-join-sent': {}
 };
 
 // Reads ?s= or ?utm_source= and returns it only when it is one of SITE_SOURCES, otherwise ''.
@@ -93,3 +101,9 @@ function filterSitePayload(type, payload) {
         return false;
     }
 }
+
+// The network a link named is counted on every page that loads this file, once per page load.
+(function sendArrival() {
+    const source = readSiteSource();
+    if (source) trackSiteEvent('site-arrive', { source });
+})();
