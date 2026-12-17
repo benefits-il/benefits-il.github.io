@@ -1132,8 +1132,17 @@ form.addEventListener('change', event => {
   if (name === 'studyWith' || name === 'referral') syncFollowup(name);
   const question = event.target.closest('.question');
   if (question?.querySelector('input[value="אחר"]')) syncOther(question);
-
+  recheckShownError(event);
 });
+
+// An error shown on submit goes away as soon as the field is filled (Fitto's board row, 17.12).
+function recheckShownError(event) {
+  const question = event.target.closest('.question');
+  const error = question?.querySelector('.field-error');
+  if (error && !error.hidden) validateQuestion(question);
+  if (!form.querySelector('.question .field-error:not([hidden])')) sendError.hidden = true;
+}
+form.addEventListener('input', recheckShownError);
 
 function validateQuestion(question) {
   const name = question.dataset.name;
