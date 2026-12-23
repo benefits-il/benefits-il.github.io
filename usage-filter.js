@@ -47,9 +47,31 @@ function readSiteSource() {
     }
 }
 
+// 23.12.2026: the same counts also go to Ben's own platform (the admin page "Publications"), beside
+// Umami. One POST per page view and one per event, as plain text, with no cookie and no identifier;
+// only the page's path and host, the network word, the referring site's origin and listed events.
+// Only the live site sends, and Do Not Track is honoured. The answer is always an empty 204.
+const PLATFORM_HIT = 'https://small-rook-417.eu-west-1.convex.site/pub/hit';
+function sendToPlatform(body) {
+    try {
+        if (location.hostname !== 'benefits-il.dev') return;
+        if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+        body.path = location.pathname;
+        body.host = location.host;
+        const sent = fetch(PLATFORM_HIT, { method: 'POST', keepalive: true, credentials: 'omit', cache: 'no-store',
+            referrerPolicy: 'no-referrer', body: JSON.stringify(body) });
+        if (sent && sent.catch) sent.catch(() => {});
+    } catch (err) { /* counting never breaks the page */ }
+}
+
 // Sends one listed event once the async tracker is ready (it waits up to ~10 seconds, then
-// gives up quietly). Every send still passes filterSitePayload.
+// gives up quietly). Every send still passes filterSitePayload. The platform gets it at once;
+// 'site-arrive' stays with Umami, because the platform takes the network with the page view.
 function trackSiteEvent(name, data) {
+    if (name !== 'site-arrive' && isAllowedSiteEvent(name, data)) {
+        const value = data ? Object.values(data)[0] : undefined;
+        sendToPlatform({ events: [value === undefined ? [name] : [name, String(value)]] });
+    }
     let tries = 0;
     (function attempt() {
         if (window.umami && typeof window.umami.track === 'function') {
@@ -105,5 +127,12 @@ function filterSitePayload(type, payload) {
 // The network a link named is counted on every page that loads this file, once per page load.
 (function sendArrival() {
     const source = readSiteSource();
+    const view = { view: true };
+    if (source) view.source = source;
+    try {
+        const from = new URL(document.referrer);
+        if (/^https?:$/.test(from.protocol) && from.host !== location.host) view.ref = from.origin;
+    } catch (err) { /* no referrer */ }
+    sendToPlatform(view);
     if (source) trackSiteEvent('site-arrive', { source });
 })();

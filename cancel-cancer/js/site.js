@@ -445,14 +445,39 @@
     ['a[href^="mailto:"]', 'mail'], ['.btn-site', 'benefits-site'], ['.net', 'follow', function (el) { return { network: label(el) }; }],
     ['.tp-link', 'story-link', function (el) { return { to: (el.getAttribute('href') || '').replace(/^https?:\/\//, '').slice(0, 40) }; }]
   ];
+  /* 23.12.2026: the visit and the four counted clicks also go to Ben's own platform (the admin page "Publications"),
+     beside Umami: the page, the network word of ?s= / utm_source, the referring site's origin, and the event's name.
+     No cookie, no identifier; only the live site sends, and Do Not Track is honoured. */
+  var HIT = 'https://small-rook-417.eu-west-1.convex.site/pub/hit', HIT_EVENTS = ['download', 'copy', 'step-open', 'phone-copy-link'];
+  function sendToPlatform(body) {
+    try {
+      if (location.hostname !== 'benefits-il.dev' || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+      body.path = location.pathname; body.host = location.host;
+      var sent = fetch(HIT, { method: 'POST', keepalive: true, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', body: JSON.stringify(body) });
+      if (sent && sent.catch) sent.catch(function () {});
+    } catch (err) { /* counting never breaks the page */ }
+  }
+  (function () {
+    var view = { view: true };
+    try {
+      var p = new URLSearchParams(location.search), raw = String(p.get('s') || p.get('utm_source') || '').toLowerCase().trim();
+      var word = { ig: 'instagram', tt: 'tiktok', fb: 'facebook', yt: 'youtube', li: 'linkedin', th: 'threads', wa: 'whatsapp' }[raw] || raw;
+      if (['instagram', 'tiktok', 'facebook', 'youtube', 'linkedin', 'threads', 'x', 'whatsapp', 'mail'].indexOf(word) !== -1) view.source = word;
+      var from = new URL(document.referrer);
+      if (/^https?:$/.test(from.protocol) && from.host !== location.host) view.ref = from.origin;
+    } catch (err) { /* no referrer */ }
+    sendToPlatform(view);
+  })();
   document.addEventListener('click', function (e) {
-    if (!window.umami || typeof window.umami.track !== 'function' || !e.target.closest) return;
+    if (!e.target.closest) return;
     for (var i = 0; i < TRACK.length; i++) {
       var el = e.target.closest(TRACK[i][0]);
       if (!el) continue;
       var data = TRACK[i][2] ? TRACK[i][2](el) : {};
       if (data === null) return;
       for (var k in data) if (data[k] === undefined || data[k] === '') delete data[k];
+      if (HIT_EVENTS.indexOf(TRACK[i][1]) !== -1) sendToPlatform({ events: [[TRACK[i][1]]] });
+      if (!window.umami || typeof window.umami.track !== 'function') return;
       try { window.umami.track(TRACK[i][1], data); } catch (err) { /* counting never breaks the page */ }
       return;
     }
