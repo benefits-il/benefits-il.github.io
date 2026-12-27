@@ -331,7 +331,13 @@
   reduced.addEventListener("change", layout);
   document.fonts.ready.then(layout);
   // Once the cover is on screen, fetch the other pictures so no scene opens empty.
-  const loadAll = () => book.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = "eager"; });
+  // They are decoded one at a time, in story order, so scrolling never waits for them.
+  const loadAll = async () => {
+    for (const img of book.querySelectorAll('img[loading="lazy"]')) {
+      img.loading = "eager";
+      try { await img.decode(); } catch { /* A hidden or missing picture must not stop the rest. */ }
+    }
+  };
   if (document.readyState === "complete") loadAll();
   else window.addEventListener("load", loadAll, { once: true });
   layout();

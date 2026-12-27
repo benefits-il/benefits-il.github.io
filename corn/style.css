@@ -9,7 +9,7 @@ html, body {
 :root {
   --page: 100vh;
   --screen: var(--page);
-  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.57' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23a)' opacity='.37' d='M0 0h165v165H0z'/%3E%3C/svg%3E");
+  --paper: url("art/paper.webp") 0 0 / 165px 165px;
 }
 @supports (height: 100svh) { :root { --page: 100svh } }
 body {
