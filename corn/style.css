@@ -1,0 +1,408 @@
+/* One paper stage. The static layout also serves short screens and reduced motion. */
+* { box-sizing: border-box }
+html, body {
+  margin: 0;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
+}
+:root {
+  --page: 100vh;
+  --screen: var(--page);
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.57' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23a)' opacity='.37' d='M0 0h165v165H0z'/%3E%3C/svg%3E");
+}
+@supports (height: 100svh) { :root { --page: 100svh } }
+body {
+  background: #16193f;
+  color: #193955;
+  font: 600 clamp(28px, min(8.8vw, 6.3vh), 66px)/1.5 Heebo, Arial, sans-serif;
+  text-align: center;
+}
+img { display: block; height: auto; user-select: none; -webkit-user-drag: none }
+h1, p { margin: 0 }
+.chapter {
+  --sky: #86d6f0;
+  --haze: #fff6ca;
+  --light: #fffbe4;
+  --voice: #9f3426;
+  position: relative;
+}
+#cover { --sky: #54c5ec; --haze: #ffcc64; --light: #fff2ac }
+#morning { --sky: #ffb074; --haze: #ffdb70 }
+#bluehouse { --sky: #6dc9ed; --light: #e9faff }
+#garden { --sky: #5ed0d9; --haze: #fcfaba }
+#mouse { --sky: #e8a2a6; --haze: #f5c49e; --light: #ffefe1 }
+#redbarn { --sky: #95ddef; --haze: #ffe68b }
+#chick { --sky: #ea934d; --haze: #ffb946; --light: #fff2cd }
+#tractor { --sky: #ffc481; --haze: #ffe37d }
+#sheephome { --sky: #df8ba4; --haze: #ffad58; --light: #ffe3c4 }
+#momo { --sky: #8076b4; --haze: #f4a09a; --light: #ffe3ef; --voice: #6b2854 }
+#stories { --sky: #252457; --light: #42335e; --haze: #c16e8e }
+#mirror { --sky: #0b193d; --light: #1f2f61; --haze: #57538c }
+.night { color: #fff5d7; --voice: #ffdb81 }
+.night .theatre { background-size: auto, 100% var(--page); background-position: bottom; background-repeat: no-repeat; background-color: var(--sky) }
+.theatre {
+  position: relative;
+  overflow: clip;
+  min-height: var(--page);
+  background:
+    radial-gradient(ellipse 66% 47% at 50% 24%, var(--light) 20%, transparent 100%),
+    linear-gradient(var(--sky), var(--haze) 67%);
+}
+.theatre::after, aside::before, .egg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .62;
+}
+.words {
+  position: relative;
+  padding: 9vh 0 calc(var(--page) * .58);
+  text-wrap: balance;
+}
+.words > * {
+  position: relative;
+  margin: auto;
+  width: min(91%, 21em);
+}
+.words > * + * { margin-top: 2em }
+strong { color: var(--voice); font-weight: 700 }
+aside {
+  color: #773249;
+  background: #fff9df;
+  border-radius: 52% 48% 51% 45% / 42% 46% 54% 58%;
+  padding: .98em 1em;
+  filter: drop-shadow(2px 5px 0 #c35e3e42) drop-shadow(0 7px 9px #56232929);
+}
+.words aside { width: min(96%, 17em) }
+aside::before { border-radius: inherit }
+aside::after {
+  content: "";
+  position: absolute;
+  right: 25%;
+  bottom: -.55em;
+  width: 1.35em;
+  height: 1.04em;
+  background: #fff9df;
+  clip-path: polygon(0 0, 100% 0, 84% 100%);
+}
+
+/* In motion, the outgoing stage stays pinned until the incoming one has settled.
+   No paragraph is removed from the document or painted into a canvas. */
+/* A collapsing mobile address bar can expose more than the small viewport.
+   Expand the scenery into that space without changing the scroll distances. */
+@supports (height: 100dvh) { .playing { --screen: 100dvh } }
+.playing .chapter { height: calc(var(--screen) + var(--travel)); pointer-events: none }
+.playing .land { height: var(--screen) }
+.playing .chapter:not(.live) .words { user-select: none }
+.playing .chapter + .chapter { margin-top: calc(-1 * var(--screen) - var(--change)) }
+.playing .theatre {
+  position: sticky;
+  top: 0;
+  height: var(--screen);
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 -8px 34px #4a21104d;
+}
+.playing .live .theatre { pointer-events: auto }
+.playing #cover .theatre { opacity: 1 }
+.playing .words {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  height: 46%;
+}
+.playing .words > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Scenery. The strips extend beyond both edges to allow camera travel. */
+.land {
+  position: absolute;
+  isolation: isolate;
+  width: 100%;
+  height: var(--page);
+  bottom: 0;
+  direction: ltr;
+  pointer-events: none;
+}
+.land > * { position: absolute }
+.far, .near, .bricks {
+  left: 50%;
+  translate: -50% 0;
+  width: max(126%, calc(var(--page) * 1.48));
+  height: 28%;
+  bottom: 12%;
+}
+.near { height: 31%; bottom: -1% }
+#bluehouse .near, #redbarn .near, #sheephome .near { scale: -1 1 }
+#garden .near, .quiet .near { left: 78%; width: max(184%, calc(var(--page) * 1.9)) }
+#garden .far, #redbarn .far, #sheephome .far { scale: -1 1; bottom: 15% }
+#tractor .near { height: 24%; width: max(140%, calc(var(--page) * 1.67)) }
+#tractor .land::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 79% -5% 10%;
+  border-radius: 42% 65% 34% 17%;
+  background: var(--paper), linear-gradient(#d39148, #ffc875 24%, #efaa55 74%, #f7c776);
+  box-shadow: 0 3px 0 #94673480;
+  rotate: -1deg;
+}
+#tractor .set { z-index: 2 }
+.cloud {
+  width: min(49%, calc(var(--page) * .44));
+  top: 40%;
+  filter: drop-shadow(1px 5px 2px #ab654321);
+}
+.west { left: -9% }
+.east { right: -9% }
+.cloud.east { top: 46%; width: min(69%, calc(var(--page) * .73)) }
+.sun, .moon {
+  width: min(21%, calc(var(--page) * .2));
+  left: 4%;
+  top: 45%;
+  filter: drop-shadow(0 0 22px #ffeb8d);
+}
+.moon { left: auto; right: 4%; width: min(20%, calc(var(--page) * .15)) }
+.sunbeams {
+  inset: 0;
+  background: repeating-conic-gradient(from 6deg at 50% 74%, #fffaad55 0 9deg, transparent 10deg 22deg);
+  mask-image: linear-gradient(transparent, black 68%);
+}
+.flowers, .stalks {
+  width: max(99%, calc(var(--page) * .94));
+  height: 18%;
+  bottom: -4%;
+  filter: drop-shadow(0 -4px 5px #4e42122e);
+  transform-origin: 50% 100%;
+}
+.flowers.west, .stalks.west { left: auto; right: 59%; rotate: 8deg }
+.flowers.east, .stalks.east { right: auto; left: 60%; rotate: -7deg }
+.stalks { height: 35%; width: max(115%, calc(var(--page) * 1.46)); bottom: -6% }
+.stalks.west { right: 74%; rotate: 10deg }
+.stalks.east { left: 74%; rotate: -10deg }
+#garden .stalks { bottom: -11% }
+#sheephome .far, #sheephome .near, #tractor .near { filter: sepia(.45) }
+.quiet .far, .quiet .near, .quiet .flowers { filter: hue-rotate(38deg) brightness(.66) saturate(.74) }
+.night .far, .night .near, .night .flowers { filter: hue-rotate(100deg) brightness(.34) saturate(.56) }
+.stars {
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='310' height='296'%3E%3Cg fill='%23ffe09a'%3E%3Cpath d='M33 11Q34 25 45 26Q34 27 33 41Q32 27 21 26Q32 25 33 11M235 157l3 8 7 3-7 2-3 9-2-9-8-2 8-3z'/%3E%3Ccircle cx='68' cy='107' r='3'/%3E%3Ccircle cx='184' cy='259' r='2'/%3E%3C/g%3E%3Cpath stroke='%23fff8e8' stroke-width='3' stroke-linecap='round' d='M172 65h0M77 201h0M266 28h0M131 150h0M28 247h0M146 261h0M287 137h0M271 212h0M227 79h0M133 17h0M18 123h0'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(ellipse 54% 37% at 50% 22%, transparent 58%, black);
+}
+.bricks { height: 39%; bottom: 11% }
+.floor {
+  width: 100%;
+  height: 19%;
+  bottom: 0;
+  background: repeating-linear-gradient(176deg, #ffca86, #e89a66 32%, #ad5a49 33%);
+  box-shadow: 0 -7px 0 #914738, inset 0 15px 20px #a341254a;
+}
+#chick .bricks { filter: sepia(.9) saturate(1.8) }
+.light {
+  inset: 0;
+  background: linear-gradient(119deg, transparent 30%, #ffffe981 31% 44%, transparent 45% 48%, #fff4bd66 49% 55%, transparent 56%);
+}
+
+/* A square coordinate system keeps the feet, doorway and props registered. */
+.set {
+  width: min(106%, calc(var(--page) * .76));
+  aspect-ratio: 1;
+  bottom: 10%;
+  left: 50%;
+  translate: -50% 0;
+}
+.piece {
+  position: absolute;
+  left: calc(var(--x) - var(--w) / 2);
+  width: var(--w);
+  bottom: var(--y);
+  transform-origin: 50% 95%;
+}
+.piece img {
+  width: 100%;
+  position: relative;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(2px 5px 2px #55230f38);
+}
+.set > .piece:not(.butterfly, .frame, .egg)::before {
+  content: "";
+  position: absolute;
+  inset: 94% 0 -6%;
+  background: radial-gradient(ellipse, #441d0e73, transparent 70%);
+}
+.playing .live:not(.quiet) .piece > img { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.playing .live:not(.quiet) .piece.hidden img { pointer-events: none }
+.burst {
+  position: absolute;
+  z-index: 4;
+  left: 45%;
+  top: 35%;
+  width: 10%;
+  aspect-ratio: .89;
+  background: #fffad1;
+  clip-path: polygon(50% 0, 62% 35%, 99% 49%, 64% 63%, 50% 100%, 37% 63%, 0 49%, 38% 35%);
+}
+.window, .horse { z-index: 1 }
+.tractor > img { z-index: 2 }
+.tractor .sheep-little { z-index: 1 }
+.window { clip-path: inset(0 0 48%); transform-origin: center }
+.horse { clip-path: polygon(14% 0,100% 0,100% 100%,14% 100%) }
+#sheephome .sheep-little img { scale: -1 1 }
+.butterfly img { transform-origin: center; rotate: -17deg }
+.egg {
+  aspect-ratio: .76;
+  border-radius: 55% 55% 50% 50% / 65% 65% 40% 40%;
+  background: radial-gradient(circle at 32% 30%, #fffef2 12%, #ffe2aa 60%, #bb662e);
+  box-shadow: 0 7px 5px #63431f59;
+  overflow: hidden;
+  display: none;
+}
+.playing .egg { display: block }
+#chick .hen { z-index: 1 }
+#sheephome .sheep-little, #momo .momo, #mirror .corn-family,
+#morning .corn-little, #morning .corn-parents-run, #morning .corn-walk { display: none }
+.playing :is(#morning, #sheephome, #momo, #mirror) .piece { display: block }
+#morning .sun, #sheephome .sun { left: auto; right: 5% }
+#morning .cloud.east, #sheephome .cloud.east { right: 9% }
+#momo .cloud { opacity: .46 }
+#momo .momo-rest img { filter: brightness(.89) saturate(.78) }
+#stories .momo-book { z-index: 1 }
+.quiet .land::after, .indoor .light::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: radial-gradient(ellipse at center, #fff7b7 2%, transparent 6%) 11px 0 / 125px 113px,
+              radial-gradient(ellipse at center, #fff7b7 1%, transparent 4%) 0 0 / 197px 139px;
+  opacity: .52;
+  mask-image: linear-gradient(transparent, black 43%, transparent);
+}
+#stories .lantern::after, .frame::before {
+  content: "";
+  position: absolute;
+  inset: -50% -135%;
+  background: radial-gradient(ellipse, #fff8a1ba, #ffac423b 45%, transparent 70%);
+  z-index: -1;
+}
+.frame::before { inset: -42% }
+#mirror-photo {
+  position: absolute;
+  inset: 15% 12% 14% 11.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, #fffcea 5%, #fff2a3aa 43%, #ffb32355 68%, #ee8421),
+    repeating-conic-gradient(#ffc444 0 11deg, #ffe686 12deg 24deg);
+}
+#mirror-photo img { width: 100%; height: 100%; object-fit: cover; filter: none; scale: -1 1 }
+.peek { position: absolute; inset: 0; z-index: 3; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.playing .live .peek { pointer-events: auto }
+.playing .hidden .peek { pointer-events: none }
+.peek input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.peek:has(:focus-visible):not(.seen .peek) { outline: 4px solid #fff5d7; outline-offset: 4px }
+.peek svg { position: absolute; left: 50%; top: 50%; width: 27%; translate: -50% -50%; animation: glow 1.7s ease-in-out infinite alternate }
+.seen .peek svg { display: none }
+@keyframes glow { from { scale: .92 } to { scale: 1.1 } }
+@media (prefers-reduced-motion: reduce) { .peek svg { animation: none } }
+
+/* The cover is a single, oversized cutout with two colours of ink. */
+#cover .theatre {
+  background: radial-gradient(ellipse 80% 64% at 50% 70%, #ffee91 15%, transparent 90%),
+              linear-gradient(var(--sky), #a7ebee 40%, var(--haze) 70%);
+}
+.heading {
+  position: relative;
+  padding-top: calc(var(--page) * .047);
+  color: #13496a;
+}
+h1 {
+  font-size: min(14.5vw, calc(var(--page) * .122));
+  font-weight: 900;
+  line-height: 1.17;
+  filter: drop-shadow(0 .052em 0 #bb733b) drop-shadow(1px .09em .055em #7d472b47);
+}
+h1 span {
+  display: block;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .084em #fff8d9;
+  rotate: -2deg;
+}
+h1 span + span { color: #c43624; font-size: .8em; rotate: 1deg; margin-top: .06em }
+.heading p {
+  margin-top: .6em;
+  font-size: min(5.85vw, calc(var(--page) * .039));
+  font-weight: 700;
+}
+#cover .set { width: min(118%, calc(var(--page) * .94)); bottom: 10% }
+#cover .far { height: 33%; bottom: 11% }
+#cover .near { height: 35% }
+#cover .sun { left: auto; right: 6%; top: 8%; width: min(22vw, calc(var(--page) * .275)) }
+#cover .cloud.west { top: 16%; left: -5% }
+#cover .cloud.east { top: 36% }
+#cover .stalks { height: 45%; bottom: -4% }
+#cover .flowers { height: 22%; bottom: -3% }
+.flowers.west, .stalks.west { mask-image: linear-gradient(100deg, black 94%, transparent 99%) }
+.flowers.east, .stalks.east { mask-image: linear-gradient(260deg, black 94%, transparent 99%) }
+#cover .flowers.west { right: 55% }
+#cover .flowers.east { left: 55% }
+.trail { position: absolute; width: 33%; bottom: 26%; left: -11% }
+.down {
+  bottom: 2.2%;
+  width: min(8%, 46px);
+  left: 50%;
+  translate: -50%;
+  filter: drop-shadow(0 3px 1px #97421d8f);
+}
+.glee {
+  position: absolute;
+  top: 21%;
+  right: -9%;
+  width: 23%;
+  aspect-ratio: 1;
+  background: #fff9d9;
+  clip-path: polygon(0 55%, 20% 0, 37% 5%, 10% 60%, 82% 18%, 94% 34%, 15% 74%, 100% 69%, 100% 87%, 2% 82%);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .heading { padding-top: calc(var(--page) * .086) }
+  #cover .sun { right: .5%; top: 1%; width: 14%; max-width: calc(var(--page) * .107) }
+  #cover .cloud.west { top: 2%; width: 33%; left: -8% }
+  #cover .cloud.east { top: 39%; width: 52% }
+  #cover .butterfly { left: 13%; bottom: 43% }
+  #cover .trail { left: -12%; bottom: 31% }
+  #cover .stalks { height: 39%; bottom: -3% }
+  #cover .stalks.west { right: 79% }
+  #cover .stalks.east { left: 79% }
+  #cover .flowers { height: 18% }
+  .flowers.west, .stalks.west { rotate: 4deg }
+  .flowers.east, .stalks.east { rotate: -4deg }
+  .cloud.west { top: 44% }
+}
+@media (max-aspect-ratio: 2/3) {
+  .heading { padding-top: calc(var(--page) * .118) }
+  #cover .sun { width: 24vw; right: 4%; max-width: calc(var(--page) * .116) }
+  #cover .set { width: min(126%, calc(var(--page) * .9)); bottom: 13% }
+  #cover .hero { width: 42%; left: 29% }
+  #cover .butterfly { bottom: 53% }
+  #cover .trail { bottom: 42% }
+  #cover .cloud.west { width: 44% }
+  .set { bottom: 13%; width: 106% }
+  #tractor .set, #garden .set { width: 100% }
+  #cover .flowers { height: 18%; bottom: -2.5% }
+  #cover .flowers.west { right: 59% }
+  #cover .flowers.east { left: 59% }
+  .flowers { bottom: -6% }
+  .flowers.west { right: 66% }
+  .flowers.east { left: 66% }
+}
+@media (max-height: 480px) {
+  :root { --page: max(360px, 100svh) }
+  .words { font-size: 28px }
+}
